@@ -33,6 +33,7 @@ the common ancestor for `update`, a real three-way merge:
 import datetime
 import hashlib
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -374,8 +375,21 @@ def cmd_new(argv):
             subprocess.run(["git", "init", "-q", str(project)])
             print("git: initialised (nothing committed)")
         register(project, cfg, modules)
+        build_page(project)
         plugins_hint(project)
     return 0
+
+
+def build_page(project):
+    """docs/views/project.html, so a project starts with its page (core's
+    project_view.py, run from this baseline: the plugin may not be installed yet)."""
+    script = REPO / "plugins" / "core" / "scripts" / "project_view.py"
+    if not script.exists():
+        return
+    env = dict(os.environ, CLAUDE_PROJECT_DIR=str(project))
+    p = subprocess.run([sys.executable, str(script)], cwd=str(project), env=env,
+                       capture_output=True, text=True, encoding="utf-8", errors="replace")
+    print((p.stdout.strip().splitlines() or ["project_view: no output"])[-1])
 
 
 def plugins_hint(project):
@@ -418,6 +432,7 @@ def cmd_add(argv):
     plan.report("add modules")
     if apply:
         register(project, cfg, modules)
+        build_page(project)
         plugins_hint(project)
     return 0
 

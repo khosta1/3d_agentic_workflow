@@ -63,11 +63,17 @@ you would use watching it happen, and tag `@ask` what now waits on the user.
 - **`docs/features.md`** — if a feature shipped, was switched off or deleted,
   move its line. A DORMANT entry names its switch.
 
-## 5. The roadmap view
+## 5. The views
 
-Rebuild it: `sh "${CLAUDE_SKILL_DIR}/../../scripts/py.sh" plan_view.py`.
-It writes `docs/views/roadmap.html` (gitignored) from the files just updated,
-so run it last. Report its one line; if it says nothing was written, say why.
+Rebuild them, last, from the files just updated:
+
+```
+sh "${CLAUDE_SKILL_DIR}/../../scripts/py.sh" plan_view.py
+sh "${CLAUDE_SKILL_DIR}/../../scripts/py.sh" project_view.py
+```
+
+They write `docs/views/roadmap.html` and `docs/views/project.html`
+(gitignored). Report their lines; if one says nothing was written, say why.
 
 ## Rules
 

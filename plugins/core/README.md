@@ -5,7 +5,7 @@ behaviour; the project carries its own docs (AGENTS.md, docs/, ROADMAP.md).
 
 | part | what |
 |---|---|
-| skills | `handoff`, `plan-feature`, `decide`, `gotcha`, `retire` (user only), `invariants`, `recall`, `stale`, `map`, `plan-view`, `chart`, `arch-view`, `doc-ritual`, `skill-writing` |
+| skills | `handoff`, `plan-feature`, `decide`, `gotcha`, `retire` (user only), `invariants`, `recall`, `stale`, `project-view`, `map`, `plan-view`, `chart`, `arch-view`, `doc-ritual`, `skill-writing` |
 | agents | `explorer` (read-only "where is X"), `doc-writer` (brings docs in line with a diff) |
 | hooks | SessionStart orientation (also after compaction), PreCompact warning, Stop doc-drift note — reasoning in `HOOKS.md` |
 | scripts | `stale.py`, `recall.py`, `budget.py`, `codemap.py`; views `plan_view.py`, `chart.py`, `arch_view.py` (+ `arch_check.py`) on `viewkit.py`; the hook scripts; `py.sh` (finds Python 3.11+) |

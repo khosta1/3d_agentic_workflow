@@ -4,6 +4,7 @@ marketplace and the plugins it enables.
     python tools/setup_claude.py                     plan for this repo (the baseline itself)
     python tools/setup_claude.py --project=DIR       plan for a project made from it
     python tools/setup_claude.py [--project=DIR] --apply   do it
+    add --update to also bring installed plugins to the latest release
 
 Why it exists: the settings file only declares the marketplace
 (extraKnownMarketplaces) and the plugins (enabledPlugins). The VS Code panel
@@ -17,6 +18,11 @@ already known is refreshed first, so an install takes the latest release. It nev
 a marketplace already known under the same name with another source: it
 reports the clash and stops, and the user decides
 (`claude plugin marketplace remove <name>`, then run this again).
+
+Installed plugins are left at their version unless --update is given: then
+each enabled plugin already installed is updated (`plugin update`, same scope)
+after the marketplace refresh. Without it, the plan says when the marketplace
+(as last refreshed) has a newer version.
 
 After --apply, run /reload-plugins in an open Claude Code session (or start a
 new one).
@@ -79,11 +85,12 @@ def same_path(a, b):
 def main(argv):
     setup_output()
     apply = "--apply" in argv
+    update = "--update" in argv
     proj = REPO
     for a in argv:
         if a.startswith("--project="):
             proj = Path(a.split("=", 1)[1]).expanduser().resolve()
-        elif a not in ("--apply",):
+        elif a not in ("--apply", "--update"):
             print(__doc__)
             return 2
     settings_file = proj / ".claude" / "settings.json"
@@ -109,8 +116,15 @@ def main(argv):
     code, out = run(claude, ["plugin", "list", "--json"], proj)
     # The list also shows plugins installed for other projects: count only the
     # ones installed for everyone (user scope) or for this folder.
-    installed = {p["id"] for p in (json.loads(out) if code == 0 and out.startswith("[") else [])
+    installed = {p["id"]: p for p in (json.loads(out) if code == 0 and out.startswith("[") else [])
                  if p.get("scope") == "user" or same_path(p.get("projectPath"), proj)}
+    available = {}  # plugin@marketplace -> version in the marketplace's cached copy
+    for name, k in known.items():
+        try:
+            mj = json.loads((Path(k["installLocation"]) / ".claude-plugin" / "marketplace.json").read_text(encoding="utf-8"))
+            available.update({f"{e['name']}@{name}": e.get("version") for e in mj.get("plugins", [])})
+        except (KeyError, OSError, ValueError):
+            pass
 
     steps, refresh, clash = [], [], False
     for name, m in markets.items():
@@ -133,17 +147,25 @@ def main(argv):
             print(f"marketplace {name}: source type {src.get('source')!r} not handled; add it with /plugins")
     if clash:
         return 1
+    updates = []
     for p in plugins:
         if p in installed:
-            print(f"plugin {p}: installed")
+            have, scope = installed[p].get("version"), installed[p].get("scope", "project")
+            newer = available.get(p)
+            note = f", {newer} in the marketplace" if newer and newer != have else ""
+            print(f"plugin {p}: installed {have} ({scope}){note}")
+            if update:
+                updates.append((f"update plugin {p} (installed {have})", ["plugin", "update", p, "--scope", scope]))
+            elif note:
+                print("  newer release: run again with --update")
         else:
             steps.append((f"install plugin {p} for this project", ["plugin", "install", p, "--scope", "project"]))
 
-    if not steps:
-        print("nothing to install: everything the settings ask for is in place.")
-        print("(to move to a newer release: claude plugin marketplace update <name>, then /reload-plugins)")
+    if not steps and not updates:
+        print("nothing to install: everything the settings ask for is in place."
+              + ("" if update else " (--update also brings them to the latest release)"))
         return 0
-    steps = refresh + steps
+    steps = refresh + steps + updates
     for what, _ in steps:
         print(("doing:  " if apply else "would:  ") + what)
     if not apply:
@@ -155,7 +177,8 @@ def main(argv):
         if code:
             print("  " + out.replace("\n", "\n  "))
             return 1
-    print("done. In an open Claude Code session run /reload-plugins (or start a new session).")
+    print("done. Start a new Claude Code session" + (" (an update needs one)" if updates else
+          ", or run /reload-plugins in the open one") + ".")
     return 0
 
 

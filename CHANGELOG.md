@@ -7,6 +7,24 @@ only through /update-project).
 
 ---
 
+## 7.2.0 — 2026-12-15
+
+- **A page per project: `docs/views/project.html`** (core `project_view.py`,
+  `/core:project-view`). What the project is, every skill, agent, hook and MCP
+  tool its plugins bring (and its own skills), the apps Claude can drive, its
+  code by declared layer (breaks in red), where it stands, which doc owns
+  what, how a session runs; links to the roadmap and architecture views.
+  Generated and gitignored; the handoff rebuilds it, `bootstrap.py new` and
+  `add` build it once. Legacy projects get it too, with what they have.
+- **`plugins/core/catalog.json`** (`tools/sync_catalog.py`): what each plugin
+  brings, read from the plugin folders, so the page needs nothing from where
+  Claude Code installs plugins. `release.py` refuses a stale catalog.
+
+- `setup_claude.py --update`: brings plugins already installed to the latest
+  release (`plugin update`, same scope, after the marketplace refresh).
+  Without it, the plan says when the marketplace has a newer version. Found
+  when 7.1.0 came out: "nothing to install" left every project on 7.0.3.
+
 ## 7.1.0 — 2026-12-15
 
 - **houdini: `/houdini:hython`**, headless Houdini. `scripts/hython_run.py`

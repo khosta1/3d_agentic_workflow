@@ -167,7 +167,7 @@ td code{font-size:13.5px}
 <li><b>Compaction starts</b><div><code>precompact.py</code>: "run the handoff now if anything is half-done". <span class="tag test">to you · tested by script</span></div></li>
 <li class="key"><b>Compaction ends</b><div><code>orient.py</code> again, with STATUS.md, the newest journal entry and a request for the handoff. <span class="tag test">into context · tested by script</span></div></li>
 <li><b>Before done</b><div><code>/core:invariants</code>: every invariant, then <code>arch_check.py</code> against the declared layers.</div></li>
-<li><b>Session ends</b><div><code>/core:handoff</code>: journal, STATUS.md, ROADMAP, then <code>docs/views/roadmap.html</code> rebuilt. Never commits.</div></li>
+<li><b>Session ends</b><div><code>/core:handoff</code>: journal, STATUS.md, ROADMAP, then <code>docs/views/roadmap.html</code> and <code>project.html</code> rebuilt. Never commits.</div></li>
 </ol>
 </div></section>
 
@@ -186,6 +186,7 @@ td code{font-size:13.5px}
 <tr><td><code>/core:recall</code></td><td>Searches past transcripts, then promotes the find into the right doc.</td><td>the doc it belongs to</td><td>"did we already try…"</td></tr>
 <tr><td><code>/core:stale</code></td><td>Judges each drifted doc: still true, wrong, incomplete, obsolete.</td><td>the drifted docs</td><td>when orientation reports drift</td></tr>
 <tr><td><code>/core:map</code></td><td>Regenerates the code map and reads where the weight sits.</td><td>docs/views/ (gitignored)</td><td>after files move</td></tr>
+<tr><td><code>/core:project-view</code></td><td>The project on one page: what it is, every skill, agent, hook and MCP tool it has, its code layers, where it stands, which doc owns what; links to the other views. Works on legacy projects too.</td><td>docs/views/project.html</td><td>"what can Claude do here", "an overview"</td></tr>
 <tr><td><code>/core:plan-view</code></td><td>The roadmap as a page; names what waits on you.</td><td>docs/views/roadmap.html</td><td>"show me the roadmap"</td></tr>
 <tr><td><code>/core:chart</code></td><td>An analysis chart from a data file, with a reading of what it shows.</td><td>docs/views/charts/ or docs/charts/</td><td>"plot this"</td></tr>
 <tr><td><code>/core:arch-view</code></td><td>Layers and real imports as a picture; red where forbidden.</td><td>docs/views/architecture.html</td><td>before a refactor</td></tr>
@@ -275,6 +276,7 @@ td code{font-size:13.5px}
 <tr><td><code>codemap.py</code></td><td>docs/views/codemap.html (+ --json): types, fields, functions, includes, weight chart. Python exact, C/C++ by pattern.</td><td>/core:map</td><td>495</td></tr>
 <tr><td><code>viewkit.py</code></td><td>The page shell every view shares: light/dark, one file, no network, a provenance footer.</td><td>the views</td><td>71</td></tr>
 <tr><td><code>_roadmap.py</code></td><td>Reads ROADMAP items (skipping fences) and plan frontmatter.</td><td>plan_view.py</td><td>79</td></tr>
+<tr><td><code>project_view.py</code></td><td>docs/views/project.html from the lock, settings, AGENTS.md's doc table, ROADMAP, STATUS, the code and core's catalog.json.</td><td>/core:project-view, /core:handoff, bootstrap new/add</td><td>322</td></tr>
 <tr><td><code>plan_view.py</code></td><td>docs/views/roadmap.html from ROADMAP.md, docs/plans/ and STATUS.md.</td><td>/core:plan-view, /core:handoff</td><td>150</td></tr>
 <tr><td><code>chart.py</code></td><td>Ad-hoc chart from CSV/JSON: bar, line, scatter, hist, heat. Scratch by default; --keep with the data's SHA-1.</td><td>/core:chart</td><td>273</td></tr>
 <tr><td><code>arch_check.py</code></td><td>Real imports (Python ast, C/C++ includes) against the layers declared in architecture.md; forbidden modules.</td><td>/core:invariants</td><td>224</td></tr>
@@ -293,6 +295,7 @@ td code{font-size:13.5px}
 <tr><td><code>setup_claude.py</code></td><td>Installs what a project's .claude/settings.json declares: its marketplace and plugins (nothing else does: the VS Code panel never acts on it). Plan unless --apply; reports a clash, never replaces a marketplace.</td><td>first run, /new-project, /add-module</td><td>163</td></tr>
 <tr><td><code>release.py</code></td><td>Copies only the product (release.toml) into a clean folder, then checks it. Never pushes.</td><td>/release</td><td>104</td></tr>
 <tr><td><code>check_portable.py</code></td><td>Refuses home and drive paths, the owner outside baseline.toml, and the words in your private list.</td><td>release.py</td><td>101</td></tr>
+<tr><td><code>sync_catalog.py</code></td><td>Writes plugins/core/catalog.json: every plugin's skills, agents, hooks and MCP tools, for the project page. Release refuses a stale one.</td><td>/release</td><td>141</td></tr>
 <tr><td><code>sync_manifests.py</code></td><td>Writes the plugin manifests' identity fields from baseline.toml.</td><td>/release</td><td>68</td></tr>
 <tr><td><code>sync_shared.py</code></td><td>Copies shared/ (bridge, py.sh) into every plugin that carries it.</td><td>/release</td><td>65</td></tr>
 </tbody></table></div>

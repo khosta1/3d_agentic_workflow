@@ -1,0 +1,207 @@
+{
+ "marketplace_version": "7.2.0",
+ "plugins": {
+  "core": {
+   "description": "The project rituals that keep docs true: handoff, plan-feature, decide, gotcha, retire, invariants, recall, stale; the views project-view, map, plan-view, chart, arch-view; explorer and doc-writer agents; orientation hooks at session start and after compaction.",
+   "skills": [
+    {
+     "name": "/core:arch-view",
+     "description": "Rebuild docs/views/architecture.html - the declared layers as boxes and the real imports between them as arrows, red where a dependency breaks the declaration - and read it out.",
+     "user_only": false
+    },
+    {
+     "name": "/core:chart",
+     "description": "Draw an ad-hoc analysis chart (bar, line, scatter, histogram, heat grid) from a CSV or JSON file as a self-contained HTML page, and say what it shows.",
+     "user_only": false
+    },
+    {
+     "name": "/core:decide",
+     "description": "Record a decision in docs/decisions.md - what was chosen, the reasoning that makes it re-checkable, and what it rejects or reverses.",
+     "user_only": false
+    },
+    {
+     "name": "/core:doc-ritual",
+     "description": "Decide which document a change has to update - decisions, gotchas, features, History, architecture invariants or the roadmap - and write it in the right register.",
+     "user_only": false
+    },
+    {
+     "name": "/core:gotcha",
+     "description": "Record a trap in docs/gotchas.md as a numbered, dated entry - symptom first, then cause, fix and rule - so it costs an hour only once.",
+     "user_only": false
+    },
+    {
+     "name": "/core:handoff",
+     "description": "Close the session in writing - a journal entry, a rewritten docs/STATUS.md, ROADMAP.md items ticked or added, gotchas and feature states caught up.",
+     "user_only": false
+    },
+    {
+     "name": "/core:invariants",
+     "description": "Check the current change against the invariants listed at the end of docs/architecture.md, one entry at a time - not touched, holds, or at risk.",
+     "user_only": false
+    },
+    {
+     "name": "/core:map",
+     "description": "Regenerate docs/views/codemap.html (every type, field, function and include, with a weight chart per file) and report what moved - the heaviest files, types with no home, and whether AGENTS.md's code table still matches.",
+     "user_only": false
+    },
+    {
+     "name": "/core:plan-feature",
+     "description": "Write an implementation plan in docs/plans/<name>.md before coding any non-trivial feature or refactor, grounded in the architecture, decisions and gotchas, then stop for approval.",
+     "user_only": false
+    },
+    {
+     "name": "/core:plan-view",
+     "description": "Rebuild docs/views/roadmap.html - the roadmap as a page, from ROADMAP.md items, docs/plans/ frontmatter and docs/STATUS.md - and say what it shows that the files alone hide.",
+     "user_only": false
+    },
+    {
+     "name": "/core:project-view",
+     "description": "Rebuild docs/views/project.html - the project on one page - what it is, every skill, agent, hook and MCP tool it has, how its code is laid out, where it stands, which doc owns what, and links to the other views - and say what it shows.",
+     "user_only": false
+    },
+    {
+     "name": "/core:recall",
+     "description": "Search past Claude Code session transcripts for a decision, a symptom or an earlier attempt, then promote what is found into the right doc.",
+     "user_only": false
+    },
+    {
+     "name": "/core:retire",
+     "description": "Remove code properly - write the argument into docs/History/<subject>.md and flip the line in docs/features.md to REMOVED or DORMANT, before the code is deleted.",
+     "user_only": true
+    },
+    {
+     "name": "/core:skill-writing",
+     "description": "Write, fix or judge a skill for this project — decide whether a procedure should be a skill at all, write the description that makes it fire, and keep it from rotting.",
+     "user_only": false
+    },
+    {
+     "name": "/core:stale",
+     "description": "Find docs the code has moved out from under (each doc declares what it covers with a `covers:` line) and judge each one - still true, now wrong, now incomplete, or obsolete.",
+     "user_only": false
+    }
+   ],
+   "agents": [
+    {
+     "name": "doc-writer",
+     "description": "Read a diff and update the documents it invalidates - architecture joins and invariants, decisions, gotchas, features, roadmap."
+    },
+    {
+     "name": "explorer",
+     "description": "Read-only sweep over the source tree to answer \"where is X\", \"what calls Y\", \"how is Z done here\"."
+    }
+   ],
+   "hooks": [
+    {
+     "event": "SessionStart",
+     "script": "orient.py",
+     "description": "What a new session would otherwise ask you."
+    },
+    {
+     "event": "PreCompact",
+     "script": "precompact.py",
+     "description": "Tell the user a compaction is about to happen."
+    },
+    {
+     "event": "Stop",
+     "script": "doc_drift.py",
+     "description": "Code changed, no doc did — say where the note would go."
+    }
+   ]
+  },
+  "houdini": {
+   "description": "Houdini MCP bridge: lets Claude read and edit the open Houdini session (houdini_run, houdini_scene, houdini_status), and the mcp-setup skill that installs the Houdini side.",
+   "skills": [
+    {
+     "name": "/houdini:hython",
+     "description": "Run Houdini headless with hython - load a .hip, run a Python script against it, check every node for errors, cook, export or render - with no window and no live session.",
+     "user_only": false
+    },
+    {
+     "name": "/houdini:mcp-setup",
+     "description": "Install, check or remove the Houdini MCP bridge, so Claude can read and edit the open Houdini session through the houdini_run, houdini_scene and houdini_status tools.",
+     "user_only": false
+    }
+   ],
+   "agents": [],
+   "hooks": [],
+   "app": {
+    "label": "Houdini",
+    "port": 54411,
+    "tools": [
+     {
+      "name": "houdini_run",
+      "description": "Run Python in the open Houdini session; one undo step."
+     },
+     {
+      "name": "houdini_status",
+      "description": "Is the Houdini bridge running, which version and file are open."
+     },
+     {
+      "name": "houdini_scene",
+      "description": "Describe the Houdini scene under a network path (default /obj): hip file, frame, and each node with its type, inputs, flags, errors and non-default parameters."
+     }
+    ]
+   }
+  },
+  "nuke": {
+   "description": "Nuke MCP bridge: lets Claude read and edit the open Nuke script (nuke_run, nuke_graph, nuke_status), and the mcp-setup skill that installs the Nuke side.",
+   "skills": [
+    {
+     "name": "/nuke:mcp-setup",
+     "description": "Install, check or remove the Nuke MCP bridge, so Claude can read and edit the open Nuke session through the nuke_run, nuke_graph and nuke_status tools.",
+     "user_only": false
+    }
+   ],
+   "agents": [],
+   "hooks": [],
+   "app": {
+    "label": "Nuke",
+    "port": 54410,
+    "tools": [
+     {
+      "name": "nuke_run",
+      "description": "Run Python in the open Nuke session; one undo step."
+     },
+     {
+      "name": "nuke_status",
+      "description": "Is the Nuke bridge running, which version and file are open."
+     },
+     {
+      "name": "nuke_graph",
+      "description": "Describe the open Nuke script: path, frame range, format, and every node with its class, inputs (by input number), position and non-default knob values."
+     }
+    ]
+   }
+  },
+  "blender": {
+   "description": "Blender MCP bridge: lets Claude read and edit the open Blender session (blender_run, blender_scene, blender_status), and the mcp-setup skill that installs the add-on.",
+   "skills": [
+    {
+     "name": "/blender:mcp-setup",
+     "description": "Install, check or remove the Blender MCP bridge, so Claude can read and edit the open Blender session through the blender_run, blender_scene and blender_status tools.",
+     "user_only": false
+    }
+   ],
+   "agents": [],
+   "hooks": [],
+   "app": {
+    "label": "Blender",
+    "port": 54412,
+    "tools": [
+     {
+      "name": "blender_run",
+      "description": "Run Python in the open Blender session; one undo step."
+     },
+     {
+      "name": "blender_status",
+      "description": "Is the Blender bridge running, which version and file are open."
+     },
+     {
+      "name": "blender_scene",
+      "description": "Describe the open Blender scene: file, frame range, render engine, and each object with type, parent, transform, collections, mesh size, materials and modifiers."
+     }
+    ]
+   }
+  }
+ }
+}

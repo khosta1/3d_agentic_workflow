@@ -89,6 +89,8 @@ def main(argv):
     print(txt.splitlines()[-1]); ok &= code == 0
     code, txt = run([PY, str(out / "tools/sync_shared.py"), "--check", f"--root={out}"])
     print(txt.splitlines()[-1]); ok &= code == 0
+    code, txt = run([PY, str(out / "tools/sync_catalog.py"), "--check", f"--root={out}"])
+    print(txt.splitlines()[-1]); ok &= code == 0
     code, txt = run([PY, str(REPO / "tools/check_portable.py"), f"--root={out}"])
     print(txt if code else txt.splitlines()[-1]); ok &= code == 0
     claude = shutil.which("claude") or next(iter(sorted(Path.home().glob(

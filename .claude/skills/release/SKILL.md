@@ -6,7 +6,8 @@ disable-model-invocation: true
 
 1. **Version.** Ask for the new version if `baseline.toml` still says `-dev`.
    Set it there; add the CHANGELOG entry with its argument.
-2. **Sync**: `sh tools/py.sh sync_manifests.py` and `sh tools/py.sh sync_shared.py`.
+2. **Sync**: `sh tools/py.sh sync_manifests.py`, `sh tools/py.sh sync_shared.py` and
+   `sh tools/py.sh sync_catalog.py` (the plugin catalog core's project page reads).
 3. **Check**: `sh tools/py.sh check_portable.py` must report 0 problems. A hit
    is fixed at the source (a path → generic; a name → `baseline.toml` or
    removed), never by adding `portable: ok` to get through.
