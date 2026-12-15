@@ -1,0 +1,16 @@
+{
+  "name": "cpp",
+  "version": "7.4.0",
+  "description": "C++ projects: the stack skill (choose the window library and add-ons from the context) and the perf skill (measure before and after, median and p99, never 'faster' without two numbers), with frametimes.py. Needs Python 3.11+.",
+  "author": {
+    "name": "khosta1"
+  },
+  "homepage": "https://github.com/khosta1/3d_agentic_workflow",
+  "repository": "https://github.com/khosta1/3d_agentic_workflow",
+  "keywords": [
+    "cpp",
+    "cmake",
+    "performance",
+    "profiling"
+  ]
+}

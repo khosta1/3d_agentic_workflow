@@ -1,0 +1,10 @@
+# scaffold/cpp-glfw — GLFW + an OpenGL 4.6 core loader.
+[module]
+name        = "cpp-glfw"
+plugin      = ""
+requires    = ["cpp"]
+group       = "window"
+description = "GLFW 3.5.1 (window, input, GL context) + glad (OpenGL 4.6 core loader, generated, in third_party/). Linked as dep::glfw; glfw_hello proves it."
+
+[sections]
+agents = "AGENTS.section.md"

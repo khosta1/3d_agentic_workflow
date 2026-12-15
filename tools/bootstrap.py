@@ -6,7 +6,7 @@
     bootstrap.py remove DIR --modules=houdini                                     [--apply]
     bootstrap.py update DIR                                                       [--apply]
     bootstrap.py status DIR
-    bootstrap.py lint                       check every scaffold module's placeholders
+    bootstrap.py lint                       check every scaffold module: placeholders, groups, no file laid down twice
     bootstrap.py modules                    list the modules and what they ask
 
 Without --apply nothing is written: the plan is printed (every file, every
@@ -20,6 +20,8 @@ What a project gets from a module (scaffold/<module>/):
   after the `<!-- modules: -->` marker;
 - its .gitignore lines, in a marked block;
 - its plugin, enabled in .claude/settings.json as <plugin>@<marketplace>.
+A module may name a `group` in [module] (e.g. "window"): a project holds at
+most one module of each group, and `new` / `add` refuse a second.
 
 The record of what was laid down is `.ai-base.lock` (JSON) plus a copy of
 each file *as laid down* in `.ai-base/base/` — both committed. That copy is
@@ -84,12 +86,32 @@ def resolve(names):
     return out
 
 
-def module_files(m):
+def check_groups(modules, had=()):
+    """At most one module per [module] group (two window libraries would both
+    own the main loop). `had` = modules already in the project, named first."""
+    by = {}
+    for n in modules:
+        g = load_module(n)["module"].get("group")
+        if g:
+            by.setdefault(g, []).append(n)
+    for g, ns in by.items():
+        if len(ns) > 1:
+            old = [n for n in ns if n in had]
+            if old:
+                new = [n for n in ns if n not in had]
+                raise SystemExit(f"bootstrap: the project already has {old[0]} (group '{g}'); "
+                                 f"remove it first to use {', '.join(new)}.")
+            raise SystemExit(f"bootstrap: {', '.join(ns)} are all in group '{g}': choose one.")
+
+
+def module_files(m, vals=None):
+    """(path in the project, source file). A path may hold placeholders
+    (`{{CODE_DIR}}/main.cpp`): filled from vals, left as is when vals is None."""
     skip = set(m["skip"].get("files", [])) | {"module.toml"} | set(m["sections"].values())
     for p in sorted(m["dir"].rglob("*")):
         rel = p.relative_to(m["dir"]).as_posix()
         if p.is_file() and rel not in skip and "__pycache__" not in p.parts:
-            yield rel, p
+            yield (render(rel, vals) if vals else rel), p
 
 
 # ---------------------------------------------------------------- values
@@ -266,9 +288,9 @@ def lay_down(plan, cfg, modules, new_mods, vals, lock, existing_ok):
     files, project = {}, plan.project
     for n in new_mods:
         m = load_module(n)
-        for rel, src in module_files(m):
+        for rel, src in module_files(m, vals):
             text = render(src.read_text(encoding="utf-8"), vals)
-            left = PH.findall(text)
+            left = PH.findall(text) + PH.findall(rel)
             if left:
                 raise SystemExit(f"bootstrap: {n}/{rel} uses undeclared placeholder(s): {', '.join(sorted(set(left)))}")
             cur = plan.writes.get(rel, read(project, rel))
@@ -354,6 +376,7 @@ def cmd_new(argv):
         raise SystemExit(f"bootstrap: {project} is not empty. Use `add` for an existing project.")
     cfg = load_baseline()
     modules = resolve([m for m in mods if m != "core"])
+    check_groups(modules)
     vals, missing = answers_for(modules, given, {}, project)
     if missing:
         print("bootstrap: answers needed (pass --set KEY=VALUE):")
@@ -412,6 +435,7 @@ def cmd_add(argv):
     lock = need_lock(project)
     cfg = load_baseline()
     modules = resolve(lock["modules"] + mods)
+    check_groups(modules, lock["modules"])
     new = [m for m in modules if m not in lock["modules"]]
     if not new:
         print("bootstrap: nothing to add; modules already: " + ", ".join(lock["modules"]))
@@ -456,7 +480,7 @@ def cmd_remove(argv):
             plan.note(f"skip      {n} (not in this project)")
             continue
         m = load_module(n)
-        for rel, _ in module_files(m):
+        for rel, _ in module_files(m, lock.get("answers", {})):
             cur = read(project, rel)
             if cur is None:
                 files.pop(rel, None)
@@ -508,7 +532,7 @@ def cmd_update(argv):
     files = dict(lock["files"])
     for n in modules:
         m = load_module(n)
-        for rel, src in module_files(m):
+        for rel, src in module_files(m, vals):
             base = read(project, (BASE / rel).as_posix())
             theirs = render(src.read_text(encoding="utf-8"), vals)
             ours = read(project, rel)
@@ -600,7 +624,7 @@ def cmd_lint(argv):
             declared |= set(load_module(r)["ask"])
         used = set()
         for rel, p in module_files(m):
-            used |= set(PH.findall(p.read_text(encoding="utf-8")))
+            used |= set(PH.findall(p.read_text(encoding="utf-8"))) | set(PH.findall(rel))
         for sec in m["sections"].values():
             used |= set(PH.findall((m["dir"] / sec).read_text(encoding="utf-8")))
         undeclared, unused = used - declared, set(m["ask"]) - used
@@ -608,6 +632,15 @@ def cmd_lint(argv):
             print(f"{n}: {{{{{u}}}}} used but not declared"); bad += 1
         for u in sorted(unused):
             print(f"{n}: [ask] {u} declared but never used"); bad += 1
+    owner = {}
+    for n in module_names():
+        g = load_module(n)["module"].get("group")
+        if g is not None and not (isinstance(g, str) and re.fullmatch(r"[a-z][a-z0-9-]*", g)):
+            print(f"{n}: group must be a lowercase name, got {g!r}"); bad += 1
+        for rel, _ in module_files(load_module(n)):
+            if rel != ".gitignore" and rel in owner:
+                print(f"{n}: {rel} is also laid down by {owner[rel]}"); bad += 1
+            owner.setdefault(rel, n)
     print(f"lint: {len(module_names())} modules, {bad} problem(s)")
     return 1 if bad else 0
 
@@ -617,7 +650,8 @@ def cmd_modules(argv):
         m = load_module(n)
         mod = m["module"]
         print(f"{n:<9} {mod.get('description', '')}")
-        print(f"{'':<9} plugin: {mod.get('plugin') or '(none)'}; requires: {', '.join(mod.get('requires', [])) or '-'}")
+        grp = f"; group: {mod['group']} (one per project)" if mod.get("group") else ""
+        print(f"{'':<9} plugin: {mod.get('plugin') or '(none)'}; requires: {', '.join(mod.get('requires', [])) or '-'}{grp}")
         for k, spec in m["ask"].items():
             print(f"{'':<9} ask {k}: {spec.get('prompt', '')} [default: {spec.get('default', '(none)')}]")
     return 0

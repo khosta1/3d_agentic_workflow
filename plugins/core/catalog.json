@@ -1,5 +1,5 @@
 {
- "marketplace_version": "7.3.0",
+ "marketplace_version": "7.4.0",
  "plugins": {
   "core": {
    "description": "The project rituals that keep docs true: handoff, plan-feature, decide, gotcha, retire, invariants, recall, stale; the views project-view, map, plan-view, chart, arch-view; explorer and doc-writer agents; orientation hooks at session start and after compaction.",
@@ -107,6 +107,23 @@
      "description": "Code changed, no doc did — say where the note would go."
     }
    ]
+  },
+  "cpp": {
+   "description": "C++ projects: the stack skill (choose the window library and add-ons from the context) and the perf skill (measure before and after, median and p99, never 'faster' without two numbers), with frametimes.py.",
+   "skills": [
+    {
+     "name": "/cpp:perf",
+     "description": "Make C++ code faster the measured way - a reproducible scene, the profile preset, frame times before and after over several runs, median and p99 compared with frametimes.py, the change kept only if it beats the noise, charted with /core:chart.",
+     "user_only": false
+    },
+    {
+     "name": "/cpp:stack",
+     "description": "Choose a C++ project's libraries from its context - which window library (SFML, SDL3, GLFW, raylib) and which add-ons (ImGui, Tracy) - and propose the exact /add-module line.",
+     "user_only": false
+    }
+   ],
+   "agents": [],
+   "hooks": []
   },
   "houdini": {
    "description": "Houdini MCP bridge: lets Claude read and edit the open Houdini session (houdini_run, houdini_scene, houdini_status), and the mcp-setup skill that installs the Houdini side.",

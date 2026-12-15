@@ -1,0 +1,12 @@
+# scaffold/cpp-imgui — Dear ImGui, with the backend of the project's window module.
+[module]
+name        = "cpp-imgui"
+plugin      = ""
+requires    = ["cpp"]
+description = "Dear ImGui: debug panels and tools UI, with the window module's backend (SFML 1.91.9b + imgui-sfml; SDL3, GLFW, raylib 1.93.1). Linked as dep::imgui; imgui_hello proves it."
+
+[sections]
+agents = "AGENTS.section.md"
+
+[gitignore]
+lines = ["imgui.ini"]

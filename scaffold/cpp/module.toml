@@ -1,17 +1,19 @@
-# scaffold/cpp — a C/C++ project built with CMake (or any one command).
+# scaffold/cpp — a C/C++ project built with CMake through presets.
 [module]
 name        = "cpp"
-plugin      = ""
+plugin      = "cpp"
 requires    = ["core"]
-description = "C/C++: the build skill (who builds, the one command, how to report a failure) and the C++ rules."
+description = "C/C++: CMake + presets (debug, asan, release LTO, profile), the build skill, the C++ rules. Libraries come as cpp-<lib> modules."
 
 [ask]
-BUILD_CMD     = { prompt = "The one command that builds the project", default = "cmake --build build" }
-CONFIGURE_CMD = { prompt = "The command that configures a fresh build folder", default = "cmake -S . -B build" }
+TARGET        = { prompt = "Name of the executable (letters, digits, - and _)", default = "{dir}" }
+CXX_STANDARD  = { prompt = "C++ standard: 20, or 23 if every compiler it must build with has it", default = "20" }
+BUILD_CMD     = { prompt = "The one command that builds the project", default = "cmake --build --preset debug" }
+CONFIGURE_CMD = { prompt = "The command that configures a fresh build folder", default = "cmake --preset debug" }
 BUILDER       = { prompt = "Who builds: 'agent' (Claude compiles after a change) or 'user' (the user does, e.g. live coding holds the binary)", default = "agent" }
 
 [sections]
 agents = "AGENTS.section.md"
 
 [gitignore]
-lines = ["build/", "out/", "compile_commands.json", ".cache/"]
+lines = ["build/", "out/", "compile_commands.json", ".cache/", "CMakeUserPresets.json", "profiles/"]

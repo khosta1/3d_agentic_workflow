@@ -1,0 +1,3 @@
+# clangd reads the compile commands of the debug preset.
+CompileFlags:
+  CompilationDatabase: build/debug

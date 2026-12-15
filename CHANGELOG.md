@@ -7,6 +7,59 @@ only through /update-project).
 
 ---
 
+## 7.4.0 — 2026-12-15
+
+- **C++ projects build on the first try, with their libraries chosen from the
+  context** (scaffold `cpp`, six `cpp-<lib>` modules, plugin `cpp`). Until now
+  `cpp` was a build skill, four rules and four gitignore lines: no CMakeLists,
+  no presets, no way to add a library, nothing about speed. It now lays down
+  CMake with five presets (`debug`, `asan`, `release` with LTO, `profile`,
+  `release-native`), warnings per target, and a `cmake/deps/` contract: one
+  file per library, pinned by **release tarball + SHA-256** (a tag can move, a
+  hash cannot), an installed copy found first, linked as `dep::<lib>`. The
+  libraries are modules: one window library (`cpp-sfml` SFML 3.0.2,
+  `cpp-sdl3` SDL 3.4.22, `cpp-glfw` GLFW 3.5.1 + generated glad,
+  `cpp-raylib` raylib 6.2; bootstrap refuses a second), plus `cpp-imgui`
+  (backend picked from the window module) and `cpp-tracy` (zones collected in
+  `profile` only). Each proves itself: `<lib>_hello --frames 60` exits 0. All
+  of it built and ran on Linux GCC 11 in every preset with 0 warnings in our
+  code; written ahead of a project under the rule "proved by a build"
+  (decisions, Reversed). Found on the way and fixed where a project would have
+  hit it: Tracy under LTO never reached the link (gotcha 15); imgui-sfml
+  shutting down before the window closes exits 1 on X11 (16); GCC's UBSan
+  spent over 30 minutes on one SFML file, so UBSan now covers our targets and
+  ASan everything (17); LeakSanitizer failed GLFW on Wayland for fontconfig's
+  never-freed cache, now suppressed by name in the build itself (18); imgui-sfml caps ImGui at 1.91 while rlImGui needs
+  1.92, so the ImGui pin follows the backend; and with three library sections a
+  project's AGENTS.md went over its 150 lines, so each library keeps four
+  lines there and its details in `docs/libs/<lib>.md`. The `cpp` plugin carries what is
+  the same in every C++ project: `/cpp:stack` (choose the libraries, propose
+  the `/add-module` line) and `/cpp:perf` (measure before and after, median and
+  p99, `frametimes.py`; "faster" never without two numbers). **Plugins**: cpp
+  (new). **Scaffold**: cpp rewritten, cpp-sfml, cpp-sdl3, cpp-glfw,
+  cpp-raylib, cpp-imgui, cpp-tracy new. A project made with the old `cpp`
+  gets the CMake files and the plugin through `/update-project`, and keeps
+  its `BUILD_CMD` (`cmake --build build`) unless updated with `--set
+  BUILD_CMD="cmake --build --preset debug"`. Published before the
+  Windows check: the MSVC flags are written but **unproved**; R10 proves them,
+  and a fix there is a patch release.
+
+## 7.3.1 — 2026-12-15
+
+- **The view skills open their page instead of handing over a `file://`
+  link** (core `open_page.py`; `/core:plan-feature`, `plan-view`,
+  `project-view`, `arch-view`, `chart`, `map`). Found reviewing a plan page in
+  VS Code: the chat does not open a `file://` link, and a relative link opens
+  the HTML source in the editor, so the page 7.3.0 built for the user could
+  not be reached from the message that announced it. The agent now opens it
+  with the standard library's `webbrowser` (xdg-open, the default app on
+  Windows and macOS, `$BROWSER` in remote sessions) and gives the path as a
+  relative link beside it. One script rather than a flag on each view script:
+  six skills, one place to fix the next client that behaves differently. No
+  browser (SSH, CI) prints the path and exits 0; `AGENTIC_NO_OPEN=1` skips
+  opening. `map` opens only when the user asked to see the map, not after a
+  routine regeneration. **Plugins**: core. **Scaffold**: none.
+
 ## 7.3.0 — 2026-12-15
 
 - **A plan has two readers, so two forms from one source** (core

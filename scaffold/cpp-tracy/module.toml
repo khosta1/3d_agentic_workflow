@@ -1,0 +1,9 @@
+# scaffold/cpp-tracy — the Tracy profiler's client, on in the profile preset only.
+[module]
+name        = "cpp-tracy"
+plugin      = ""
+requires    = ["cpp"]
+description = "Tracy 0.15.0 profiler client: zones and frame marks, collected in the profile preset, compiled out elsewhere. Linked as dep::tracy; tracy_hello proves it."
+
+[sections]
+agents = "AGENTS.section.md"

@@ -25,7 +25,8 @@ For looking at data while working, not for the app's own UI.
    sh "${CLAUDE_SKILL_DIR}/../../scripts/py.sh" chart.py DATA --kind KIND --x … --y … --title "the question"
    ```
    Title it with the question the chart answers.
-4. Give the path, then **one or two sentences on what the chart shows**: the
+4. Open it for the user (`sh "${CLAUDE_SKILL_DIR}/../../scripts/py.sh" open_page.py <the path chart.py printed>`) and
+   give the path as a relative markdown link, then **one or two sentences on what the chart shows**: the
    answer to the question, and anything surprising (an outlier, a step, a gap).
    A chart handed over without a reading is half the job.
 

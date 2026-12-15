@@ -1,6 +1,6 @@
 {
   "name": "houdini",
-  "version": "7.3.0",
+  "version": "7.4.0",
   "description": "Houdini MCP bridge: lets Claude read and edit the open Houdini session (houdini_run, houdini_scene, houdini_status), and the mcp-setup skill that installs the Houdini side. Needs Python 3.11+.",
   "author": {
     "name": "khosta1"

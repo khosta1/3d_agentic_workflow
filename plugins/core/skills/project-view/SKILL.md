@@ -10,7 +10,8 @@ Run:
 sh "${CLAUDE_SKILL_DIR}/../../scripts/py.sh" project_view.py
 ```
 
-Give the path it printed (the user opens it in a browser), then in two or
+Open it for the user (`sh "${CLAUDE_SKILL_DIR}/../../scripts/py.sh" open_page.py docs/views/project.html`) and give
+the path as a relative markdown link, then in two or
 three lines what the page makes visible:
 
 - **What waits on the user** and the next roadmap items.

@@ -1,0 +1,9 @@
+# One style for the project. Format the lines you change, never a whole file
+# you did not otherwise change: it hides the real diff.
+BasedOnStyle: LLVM
+IndentWidth: 4
+ColumnLimit: 100
+PointerAlignment: Left
+BreakBeforeBraces: Allman
+AllowShortFunctionsOnASingleLine: Inline
+SortIncludes: CaseSensitive

@@ -10,7 +10,8 @@ Run:
 sh "${CLAUDE_SKILL_DIR}/../../scripts/py.sh" plan_view.py
 ```
 
-Give the path it printed (the user opens it in a browser), then what the page
+Open it for the user (`sh "${CLAUDE_SKILL_DIR}/../../scripts/py.sh" open_page.py docs/views/roadmap.html`) and give
+the path as a relative markdown link, then what the page
 makes visible, in two or three lines:
 
 - **What waits on the user** (`@ask` items): name them, they are the reason

@@ -1,0 +1,10 @@
+# scaffold/cpp-raylib — raylib: window, input, 2D/3D drawing, audio, in one C API.
+[module]
+name        = "cpp-raylib"
+plugin      = ""
+requires    = ["cpp"]
+group       = "window"
+description = "raylib 6.2: window, input, 2D and simple 3D drawing, audio, behind one small C API; for prototypes. Found installed or fetched pinned; linked as dep::raylib; raylib_hello proves it."
+
+[sections]
+agents = "AGENTS.section.md"

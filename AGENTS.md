@@ -9,7 +9,7 @@ the tool that lays projects down and keeps them current.
 | path | what |
 |---|---|
 | `baseline.toml` | the identity of this baseline: name, version, marketplace, the repo it is published from. Change it to fork. |
-| `plugins/` | a Claude Code plugin marketplace: `core` (every project) and one plugin per module that has behaviour (`houdini`, `nuke`, `blender`: MCP bridges to the app) |
+| `plugins/` | a Claude Code plugin marketplace: `core` (every project) and one plugin per module that has behaviour (`cpp`: stack and perf skills; `houdini`, `nuke`, `blender`: MCP bridges to the app) |
 | `scaffold/<module>/` | the files a project owns, copied once and then edited by the project; `module.toml` says what each module asks |
 | `shared/` | the source of files several plugins carry (the bridge, `py.sh`); `tools/sync_shared.py` copies them |
 | `tools/` | `bootstrap.py` (new, add, remove, update, status), `registry.py` (the books), `setup_claude.py` (installs the plugins a settings file declares), `sync_catalog.py` (what each plugin brings, for the project page), `release.py` and its checks |

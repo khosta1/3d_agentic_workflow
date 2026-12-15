@@ -1,0 +1,10 @@
+# scaffold/cpp-sfml — SFML 3: window, input, 2D graphics, audio.
+[module]
+name        = "cpp-sfml"
+plugin      = ""
+requires    = ["cpp"]
+group       = "window"
+description = "SFML 3.0.2: window, input, 2D graphics, audio. Found installed or fetched pinned; linked as dep::sfml; sfml_hello proves it."
+
+[sections]
+agents = "AGENTS.section.md"

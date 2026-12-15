@@ -82,8 +82,15 @@ sh "${CLAUDE_SKILL_DIR}/../../scripts/py.sh" plan_page.py $ARGUMENTS
 ```
 
 The page stays a local file: never publish it to an artifact or page server,
-even when one is available. Give the user its path, and a `file://` link to
-the absolute path, to open in a browser.
+even when one is available. Open it for the user, then give its path as a
+relative markdown link, `[<name>.html](docs/views/plans/<name>.html)`:
+
+```
+sh "${CLAUDE_SKILL_DIR}/../../scripts/py.sh" open_page.py docs/views/plans/$ARGUMENTS.html
+```
+
+Never hand over only a `file://` link: some clients (VS Code's chat) do not
+open it. Open it again after each rebuild the user should look at.
 
 ## 4. Stop
 

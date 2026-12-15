@@ -1,0 +1,11 @@
+# Bugs and speed, not style: style is .clang-format's job.
+Checks: >
+  -*,
+  bugprone-*,
+  performance-*,
+  modernize-*,
+  -bugprone-easily-swappable-parameters,
+  -modernize-use-trailing-return-type,
+  -modernize-avoid-c-arrays
+HeaderFilterRegex: '{{CODE_DIR}}/.*'
+WarningsAsErrors: ''

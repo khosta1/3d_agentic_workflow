@@ -10,7 +10,8 @@ Run:
 sh "${CLAUDE_SKILL_DIR}/../../scripts/py.sh" arch_view.py
 ```
 
-Give the path, then read the picture in a few lines:
+Open it for the user (`sh "${CLAUDE_SKILL_DIR}/../../scripts/py.sh" open_page.py docs/views/architecture.html`) and
+give the path as a relative markdown link, then read the picture in a few lines:
 
 - **Red arrows**: each is a dependency the declaration forbids. Name the file
   and line (the page lists them) and whether the import or the declaration is

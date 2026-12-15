@@ -11,7 +11,9 @@ Run:
 sh "${CLAUDE_SKILL_DIR}/../../scripts/py.sh" codemap.py $ARGUMENTS
 ```
 
-and report the summary line: files, lines, types.
+and report the summary line: files, lines, types. When the user asked to see
+the map, open it (`sh "${CLAUDE_SKILL_DIR}/../../scripts/py.sh" open_page.py docs/views/codemap.html`) and give the
+path as a relative markdown link; after a routine regeneration, do not.
 
 Then say what is worth saying about the shape rather than repeating the
 numbers:

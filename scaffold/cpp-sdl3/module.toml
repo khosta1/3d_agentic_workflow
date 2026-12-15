@@ -1,0 +1,10 @@
+# scaffold/cpp-sdl3 — SDL3: window, input, audio, 2D renderer, GPU API.
+[module]
+name        = "cpp-sdl3"
+plugin      = ""
+requires    = ["cpp"]
+group       = "window"
+description = "SDL 3.4.22: window, input, audio, gamepads, a 2D renderer and the SDL_GPU API for 3D. Found installed or fetched pinned; linked as dep::sdl3; sdl3_hello proves it."
+
+[sections]
+agents = "AGENTS.section.md"

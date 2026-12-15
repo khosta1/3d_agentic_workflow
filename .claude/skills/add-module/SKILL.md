@@ -7,7 +7,10 @@ argument-hint: "<project folder> <module>"
 1. The project must have `.ai-base.lock` (`sh tools/py.sh bootstrap.py status <folder>`);
    a legacy project stays read only.
 2. Plan: `sh tools/py.sh bootstrap.py add <folder> --modules=<m> [--set KEY=VALUE ...]`.
-   If it lists answers needed, ask them in one message.
+   If it lists answers needed, ask them in one message. If it refuses because
+   the project already has a module of the same group (one window library per
+   project), the user is swapping: offer `/remove-module` for the old one first,
+   then this add. Never edit the lock to get past it.
 3. Show the plan; a CONFLICT line means the project already has a file of that
    name: it is kept, say so. Ask.
 4. Apply with `--apply`. Nothing is committed: tell the user what changed

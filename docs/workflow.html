@@ -153,7 +153,7 @@ td code{font-size:13.5px}
 <figcaption>A project never contains the plugins' files: it names them in its settings and Claude Code installs them. What it owns (docs, rules, build skill) is copied once and merged on update. The registry lives in a per-user folder, never in a repo.</figcaption>
 </figure>
 <div class="figs">
-<div><b class="r">5</b>plugins</div><div><b>14</b>core skills</div><div><b>6</b>modules</div><div><b>3</b>views</div><div><b>16</b>core scripts, 2,890 lines</div><div><b>6</b>baseline tools</div>
+<div><b class="r">6</b>plugins</div><div><b>14</b>core skills</div><div><b>12</b>modules</div><div><b>3</b>views</div><div><b>17</b>core scripts, 2,948 lines</div><div><b>6</b>baseline tools</div>
 </div>
 </div></section>
 
@@ -230,12 +230,19 @@ td code{font-size:13.5px}
 <thead><tr><th>Module</th><th>Plugin</th><th>Lays down</th><th>Asks</th></tr></thead>
 <tbody>
 <tr><td><code>core</code></td><td>core</td><td>AGENTS.md, CLAUDE.md, ROADMAP.md, docs/ (STATUS, journal, decisions, gotchas, features, architecture, machine, sources, conventions, plans, History), settings</td><td>name, one line, code folder, how docs refer to you</td></tr>
-<tr><td><code>cpp</code></td><td>—</td><td>build skill (who builds, the one command, the report), C++ rules, AGENTS section, gitignore</td><td>build and configure commands, who builds</td></tr>
+<tr><td><code>cpp</code></td><td>cpp</td><td>CMakeLists, CMakePresets (debug, asan, release LTO, profile, release-native), cmake/options.cmake, the cmake/deps/ contract, clang-format/tidy/clangd, build skill, C++ rules; plugin: <code>/cpp:stack</code> (choose the libraries), <code>/cpp:perf</code> (median and p99 before and after, frametimes.py)</td><td>executable name, C++ standard, build and configure commands, who builds</td></tr>
+<tr><td><code>cpp-sfml</code></td><td>—</td><td>window group: SFML 3.0.2 (window, 2D, text, audio), <code>dep::sfml</code>, sfml_hello</td><td>—</td></tr>
+<tr><td><code>cpp-sdl3</code></td><td>—</td><td>window group: SDL 3.4.22 (window, input, audio, SDL_Renderer, SDL_GPU), <code>dep::sdl3</code>, sdl3_hello</td><td>—</td></tr>
+<tr><td><code>cpp-glfw</code></td><td>—</td><td>window group: GLFW 3.5.1 + glad (OpenGL 4.6 core, generated), <code>dep::glfw</code>, glfw_hello</td><td>—</td></tr>
+<tr><td><code>cpp-raylib</code></td><td>—</td><td>window group: raylib 6.2, <code>dep::raylib</code>, raylib_hello</td><td>—</td></tr>
+<tr><td><code>cpp-imgui</code></td><td>—</td><td>Dear ImGui with the window module's backend (1.91.9b + imgui-sfml for SFML, 1.93.1 otherwise), <code>dep::imgui</code>, imgui_hello</td><td>—</td></tr>
+<tr><td><code>cpp-tracy</code></td><td>—</td><td>Tracy 0.15.0 client, zones on in the profile preset only, <code>dep::tracy</code>, tracy_hello</td><td>—</td></tr>
 <tr><td><code>python</code></td><td>—</td><td>tools/check.py (parse + import everything), check skill, Python rules, AGENTS section</td><td>test command, oldest Python</td></tr>
 <tr><td><code>houdini</code></td><td>houdini</td><td>AGENTS section; plugin: MCP server + bridge (package in the Houdini prefs, Claude menu), hython skill</td><td>Houdini version</td></tr>
 <tr><td><code>nuke</code></td><td>nuke</td><td>AGENTS section; plugin: MCP server + bridge (~/.nuke, Claude menu)</td><td>Nuke version</td></tr>
 <tr><td><code>blender</code></td><td>blender</td><td>AGENTS section; plugin: MCP server + bridge (add-on, Claude menu in the top bar)</td><td>Blender version</td></tr>
 </tbody></table></div>
+<p class="note">C++ libraries: one file each in <code>cmake/deps/</code>, pinned by release tarball + SHA-256, an installed copy found first, linked as <code>dep::&lt;lib&gt;</code>; each proves itself with a <code>&lt;lib&gt;_hello --frames 60</code> that exits 0. A project holds one module of the <code>window</code> group.</p>
 <p class="note">Update is a real three-way merge: the copy laid down (<code>.ai-base/base/</code>) is the ancestor, the project's file is one side, the baseline's new version the other. Unedited files are replaced, edits kept, overlapping changes left with conflict markers and reported.</p>
 </div></section>
 
@@ -282,6 +289,7 @@ td code{font-size:13.5px}
 <tr><td><code>chart.py</code></td><td>Ad-hoc chart from CSV/JSON: bar, line, scatter, hist, heat. Scratch by default; --keep with the data's SHA-1.</td><td>/core:chart</td><td>273</td></tr>
 <tr><td><code>arch_check.py</code></td><td>Real imports (Python ast, C/C++ includes) against the layers declared in architecture.md; forbidden modules.</td><td>/core:invariants</td><td>224</td></tr>
 <tr><td><code>arch_view.py</code></td><td>docs/views/architecture.html: layers as boxes, real imports as arrows, red where forbidden.</td><td>/core:arch-view</td><td>160</td></tr>
+<tr><td><code>open_page.py</code></td><td>Opens a generated page in the browser (xdg-open, the default app, $BROWSER) and prints its path; no browser is not an error. AGENTIC_NO_OPEN=1 skips.</td><td>the view skills, /core:plan-feature</td><td>58</td></tr>
 </tbody></table></div>
 </div></section>
 
