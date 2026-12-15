@@ -50,11 +50,11 @@ def provenance(root, sources, tool):
             f"at commit <code>{html.escape(head)}</code>{dirty}. Generated: rebuild it, never edit it.")
 
 
-def page(title, tab, body, root, sources, tool):
+def page(title, tab, body, root, sources, tool, css=""):
     return (
         "<!DOCTYPE html>\n<html lang=\"en\"><head><meta charset=\"utf-8\">"
         "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">"
-        f"<title>{html.escape(title)}</title><style>{CSS}</style></head><body><main>"
+        f"<title>{html.escape(title)}</title><style>{CSS}{css}</style></head><body><main>"
         f"<span class=\"tab\">{html.escape(tab)}</span>\n<h1>{html.escape(title)}</h1>\n{body}\n"
         f"<footer class=\"note\">{provenance(root, sources, tool)}</footer></main></body></html>\n"
     )

@@ -7,6 +7,23 @@ only through /update-project).
 
 ---
 
+## 7.3.0 — 2026-12-15
+
+- **A plan has two readers, so two forms from one source** (core
+  `plan_page.py`, `/core:plan-feature`). The agent reads
+  `docs/plans/<name>.md`; the user reviews `docs/views/plans/<name>.html`,
+  built from it: frontmatter as figures, linked sections, `>` quotes as
+  callouts, open questions as cards, and diagrams — SVG files in
+  `docs/plans/<name>/`, referenced by image lines, inlined into the page.
+  Found reviewing the first C++ plan: the user reads a plan visually, and the
+  first page was written by hand beside the markdown, a second copy of every
+  fact that drifts at the first edit (the rejected "data typed into HTML
+  views"). Generated, it cannot disagree with the file. `plan-feature` now
+  draws at least one diagram and builds the page, a local file only (never
+  published to an artifact server); `plan_view.py` rebuilds every plan page
+  and links it from the roadmap. **Plugins**: core. **Scaffold**: `docs/plans/README.md` and the
+  AGENTS.md doc table say where each form lives (`/update-project`).
+
 ## 7.2.0 — 2026-12-15
 
 - **A page per project: `docs/views/project.html`** (core `project_view.py`,

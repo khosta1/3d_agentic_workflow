@@ -7,7 +7,8 @@ Reads ROADMAP.md (items, skipping code fences), docs/plans/*.md (frontmatter:
 status, date, roadmap, asks) and the Next / Blockers sections of
 docs/STATUS.md. Writes one self-contained page: counts, what waits on the user
 (@ask), what is next, each section as a progress bar and a list, every plan
-with the items it delivers.
+with the items it delivers, linked to its page (plan_page.py, rebuilt here
+too, so every plan page is as fresh as the roadmap).
 
 The page is generated and gitignored: /core:handoff rebuilds it every session,
 so it is never older than the last handoff. Nothing is typed into it by hand —
@@ -24,6 +25,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from _common import project_root, setup_output  # noqa: E402
 from _roadmap import parse_roadmap, plans  # noqa: E402
 from viewkit import esc, page, write  # noqa: E402
+from plan_page import build_all as build_plan_pages  # noqa: E402
 
 
 LISTMARK = re.compile(r"^(\d+\.|-)\s*")
@@ -125,7 +127,7 @@ def build(root):
             dl = ", ".join(f'{esc(r)}{" ✓" if r in ids and ids[r]["done"] else ""}' for r in rm)
             asks_ = m.get("asks") or []
             asks_ = asks_ if isinstance(asks_, list) else [asks_]
-            b.append(f'<tr><td><code>docs/plans/{esc(p["name"])}.md</code><br>{md_inline(p["title"])}</td>'
+            b.append(f'<tr><td><a href="plans/{esc(p["name"])}.html">{md_inline(p["title"])}</a><br><code>docs/plans/{esc(p["name"])}.md</code></td>'
                      f'<td>{esc(m.get("status", "?"))}</td><td>{esc(m.get("date", ""))}</td>'
                      f'<td>{dl}</td><td>{esc("; ".join(asks_))}</td></tr>')
         b.append('</table>')
@@ -143,6 +145,10 @@ def main():
         return 0
     out = write(root, "roadmap.html", text)
     print(f"plan_view: wrote {out.relative_to(root).as_posix()}")
+    for page_out, notes in build_plan_pages(root):     # every plan's page, kept as fresh as the roadmap
+        print(f"plan_view: wrote {page_out.relative_to(root).as_posix()}")
+        for n in notes:
+            print(f"  note: {n}")
     return 0
 
 

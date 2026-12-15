@@ -25,7 +25,7 @@ between the parts, marks design rules **RULE**, and ends with the
 | `docs/gotchas.md` | traps that cost an hour once |
 | `docs/features.md` | what is LIVE / DORMANT / VESTIGIAL / REMOVED |
 | `docs/History/` | removed code and *why* — check before proposing an idea |
-| `docs/plans/` | plans written before non-trivial work, with their status |
+| `docs/plans/` | plans written before non-trivial work: the `.md` for the agent, its built page `docs/views/plans/<name>.html` for {{USER}} |
 | `docs/conventions.md` | how comments and docs are written here |
 | `docs/machine.md` | paths, versions, disks — the only machine-specific file |
 | `docs/sources.md` | papers, libraries and references consulted |
