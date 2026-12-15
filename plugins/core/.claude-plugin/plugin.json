@@ -1,6 +1,6 @@
 {
   "name": "core",
-  "version": "7.0.2",
+  "version": "7.0.3",
   "description": "The project rituals that keep docs true: handoff, plan-feature, decide, gotcha, retire, invariants, recall, stale; the views map, plan-view, chart, arch-view; explorer and doc-writer agents; orientation hooks at session start and after compaction. Needs Python 3.11+.",
   "author": {
     "name": "khosta1"

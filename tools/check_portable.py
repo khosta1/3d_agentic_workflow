@@ -45,7 +45,7 @@ TEXT_EXT = {".md", ".py", ".sh", ".toml", ".json", ".html", ".txt", ".cmd", ".ba
 def scan(root, files, cfg, private):
     m = cfg["marketplace"]
     identity = [s for s in {m["owner"], m["repo"], cfg.get("release", {}).get("repo", "")} if s]
-    names = [s for s in {cfg["baseline"]["name"], m["name"]} if s]
+    names = [s for s in {cfg["baseline"]["name"], m["name"], m.get("dev_name", "")} if s]
     forbidden = [w for w in private.get("forbidden", []) if w]
     hits = []
     for f in files:

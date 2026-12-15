@@ -1,6 +1,6 @@
 {
   "name": "nuke",
-  "version": "7.0.2",
+  "version": "7.0.3",
   "description": "Nuke MCP bridge: lets Claude read and edit the open Nuke script (nuke_run, nuke_graph, nuke_status), and the mcp-setup skill that installs the Nuke side. Needs Python 3.11+.",
   "author": {
     "name": "khosta1"

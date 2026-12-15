@@ -7,6 +7,13 @@ only through /update-project).
 
 ---
 
+## 7.0.3 — 2026-12-15
+
+- The development repo's marketplace has its own name (`[marketplace]
+  dev_name`), so it and the release can both be registered in one Claude
+  Code. `release.py` drops `dev_name` from the copy, which publishes under
+  `[marketplace] name` as before; projects are unchanged.
+
 ## 7.0.2 — 2026-12-15
 
 - `setup_claude.py` refreshes a marketplace that is already known before

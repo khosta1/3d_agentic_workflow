@@ -8,6 +8,10 @@ The manifests carry the identity (marketplace name, owner, repo URL, version)
 that baseline.toml owns. Edited by hand they drift from it, and a fork would
 publish under the original owner's name. Only the identity fields are written;
 descriptions, keywords and the plugin list stay as written.
+
+The marketplace is named [marketplace] dev_name when baseline.toml has one
+(the development repo), else [marketplace] name (a release copy: release.py
+removes dev_name from it).
 """
 import json
 import sys
@@ -24,7 +28,7 @@ def expected(root):
     out = {}
     mp = root / ".claude-plugin" / "marketplace.json"
     data = json.loads(mp.read_text(encoding="utf-8"))
-    data["name"] = m["name"]
+    data["name"] = m.get("dev_name") or m["name"]  # the release copy has no dev_name
     data["owner"] = {"name": m["owner"]}
     data.setdefault("metadata", {})["version"] = b["version"]
     data["metadata"]["description"] = b["description"]

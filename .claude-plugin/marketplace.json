@@ -5,32 +5,32 @@
   },
   "metadata": {
     "description": "The baseline for agentic coding projects. One plugin per module; a project enables the ones it uses.",
-    "version": "7.0.2"
+    "version": "7.0.3"
   },
   "plugins": [
     {
       "name": "core",
       "source": "./plugins/core",
       "description": "Doc rituals, explorer and doc-writer agents, orientation hooks. Every project enables this one.",
-      "version": "7.0.2"
+      "version": "7.0.3"
     },
     {
       "name": "houdini",
       "source": "./plugins/houdini",
       "description": "Houdini MCP bridge and its setup skill. For projects that work in Houdini.",
-      "version": "7.0.2"
+      "version": "7.0.3"
     },
     {
       "name": "nuke",
       "source": "./plugins/nuke",
       "description": "Nuke MCP bridge and its setup skill. For projects that work in Nuke.",
-      "version": "7.0.2"
+      "version": "7.0.3"
     },
     {
       "name": "blender",
       "source": "./plugins/blender",
       "description": "Blender MCP bridge and its setup skill. For projects that work in Blender.",
-      "version": "7.0.2"
+      "version": "7.0.3"
     }
   ]
 }

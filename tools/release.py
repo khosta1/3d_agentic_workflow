@@ -70,6 +70,13 @@ def main(argv):
             dst.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(f, dst)
             n_ov += 1
+    # The copy publishes under the product marketplace name: drop dev_name
+    # from its baseline.toml and rewrite its manifests from that.
+    bt = out / "baseline.toml"
+    bt.write_text("".join(l for l in bt.read_text(encoding="utf-8").splitlines(keepends=True)
+                          if not l.lstrip().startswith(("dev_name", "# the release in one Claude Code"))),
+                  encoding="utf-8")
+    run([PY, str(out / "tools/sync_manifests.py"), f"--root={out}"])
     m = cfg["marketplace"]
     settings = {"extraKnownMarketplaces": {m["name"]: {"source": {"source": "github", "repo": install_repo(cfg)}}},
                 "enabledPlugins": {f"core@{m['name']}": True}}
