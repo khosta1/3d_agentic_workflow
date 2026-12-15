@@ -289,6 +289,7 @@ td code{font-size:13.5px}
 <tbody>
 <tr><td><code>bootstrap.py</code></td><td>new · add · remove · update · status · lint · modules. Dry run unless --apply; three-way update against the copy laid down.</td><td>/new-project, /add-module, /remove-module, /update-project</td><td>614</td></tr>
 <tr><td><code>registry.py</code></td><td>list (state computed live) · show · add · set · scan (gh). The file is per user, outside the repo.</td><td>/projects, /register</td><td>259</td></tr>
+<tr><td><code>setup_claude.py</code></td><td>Installs what a project's .claude/settings.json declares: its marketplace and plugins (nothing else does: the VS Code panel never acts on it). Plan unless --apply; reports a clash, never replaces a marketplace.</td><td>first run, /new-project, /add-module</td><td>148</td></tr>
 <tr><td><code>release.py</code></td><td>Copies only the product (release.toml) into a clean folder, then checks it. Never pushes.</td><td>/release</td><td>104</td></tr>
 <tr><td><code>check_portable.py</code></td><td>Refuses home and drive paths, the owner outside baseline.toml, and the words in your private list.</td><td>release.py</td><td>101</td></tr>
 <tr><td><code>sync_manifests.py</code></td><td>Writes the plugin manifests' identity fields from baseline.toml.</td><td>/release</td><td>68</td></tr>
@@ -351,7 +352,10 @@ td code{font-size:13.5px}
 <div class="cols">
 <div>
 <h3 style="margin-top:0">Start a project</h3>
-<pre><code># open the baseline in Claude Code, then
+<pre><code># once: install the marketplace and core plugin
+python tools/setup_claude.py --apply
+
+# open the baseline in Claude Code, then
 /new-project ~/Code/my-tool
 
 # or by hand
@@ -368,7 +372,7 @@ sh tools/py.sh bootstrap.py new ~/Code/my-tool \
   },
   "enabledPlugins": { "core@MARKETPLACE": true }
 }</code></pre>
-<p class="note">MARKETPLACE and OWNER/REPO are the <code>[marketplace]</code> values in <code>baseline.toml</code>; bootstrap writes this for you. To fork the baseline, change <code>baseline.toml</code> and run <code>sync_manifests.py</code>.</p>
+<p class="note">This only declares them. Install with <code>python tools/setup_claude.py --project=DIR --apply</code> (or <code>/plugins</code> in the panel), then <code>/reload-plugins</code>. MARKETPLACE and OWNER/REPO come from <code>baseline.toml</code> (the release repo when set); bootstrap writes this for you. To fork the baseline, change <code>baseline.toml</code> and run <code>sync_manifests.py</code>.</p>
 </div>
 </div>
 </div></section>

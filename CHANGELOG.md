@@ -7,6 +7,16 @@ only through /update-project).
 
 ---
 
+## 7.0.1 — 2026-12-15
+
+- **`tools/setup_claude.py`**: installs the marketplace and plugins a
+  project's `.claude/settings.json` declares. Found by trying the release as a
+  new user in VS Code: the panel never installs them by itself, so nothing
+  loaded and nothing said why. Plan unless `--apply`; a marketplace already
+  known under the same name from another source is reported, never replaced.
+- README and the release's AGENTS.md make it the first step; `bootstrap.py`
+  prints it after `new` and `add`; /new-project and /add-module offer it.
+
 ## 7.0.0 — 2026-12-15
 
 First release. Projects install the plugins from the release repo named in `baseline.toml`.

@@ -9,6 +9,16 @@ them by three-way merge and keep a per-user registry of them.
 **Open `index.html` in a browser** for the architecture and every tool
 (`docs/workflow.html`); no server needed.
 
+**First, once:** install the baseline's plugin marketplace and its core
+plugin. The settings file only declares them; the VS Code panel never
+installs them by itself:
+
+    python tools/setup_claude.py            # shows what it will do
+    python tools/setup_claude.py --apply    # does it (needs the claude command line or the VS Code extension)
+
+Or in the Claude Code panel: `/plugins`, add the marketplace named in
+`baseline.toml`, install `core` for this project. Then `/reload-plugins`.
+
 To start a project: open this folder in Claude Code and run `/new-project`, or
 `python tools/bootstrap.py` for the commands. Python 3.11+, standard library
 only. Everything that writes shows its plan first and writes only with

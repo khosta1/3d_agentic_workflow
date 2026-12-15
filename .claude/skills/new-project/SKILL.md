@@ -18,7 +18,13 @@ argument-hint: "<folder> [modules]"
    Show the user the plan it prints (modules, answers, files) and ask.
 4. **Apply**: the same command with `--apply`. It writes the files, runs
    `git init` (nothing committed) and records the project in the registry.
-5. **Hand over**: the folder, the modules, and the first step, which is
+5. **Plugins.** The project's `.claude/settings.json` only declares its
+   marketplace and plugins; nothing installs them by itself (the VS Code panel
+   never does). Show the plan, ask, then apply:
+   `sh tools/py.sh setup_claude.py --project=<folder>` and the same with
+   `--apply`. A CLASH line means a marketplace of that name is already known
+   from another source: tell the user, never remove it unasked.
+6. **Hand over**: the folder, the modules, and the first step, which is
    ROADMAP item R1 of the new project (fill the TEMPLATE blocks). For an app
    module (houdini, nuke, blender), opening the project in Claude Code and
    running `/<app>:mcp-setup` connects the app.

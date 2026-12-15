@@ -374,7 +374,14 @@ def cmd_new(argv):
             subprocess.run(["git", "init", "-q", str(project)])
             print("git: initialised (nothing committed)")
         register(project, cfg, modules)
+        plugins_hint(project)
     return 0
+
+
+def plugins_hint(project):
+    """Settings only declare the plugins; tools/setup_claude.py installs them."""
+    print("Next: install the project's Claude Code plugins (the settings file only declares them):")
+    print(f"  python {(REPO / 'tools' / 'setup_claude.py').as_posix()} --project={project.as_posix()} --apply")
 
 
 def need_lock(project):
@@ -411,6 +418,7 @@ def cmd_add(argv):
     plan.report("add modules")
     if apply:
         register(project, cfg, modules)
+        plugins_hint(project)
     return 0
 
 

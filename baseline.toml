@@ -9,7 +9,7 @@
 
 [baseline]
 name        = "3d_agentic_workflow"
-version     = "7.0.0"
+version     = "7.0.1"
 description = "The baseline for agentic coding projects. One plugin per module; a project enables the ones it uses."
 
 [marketplace]

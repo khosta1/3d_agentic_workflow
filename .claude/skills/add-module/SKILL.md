@@ -12,3 +12,6 @@ argument-hint: "<project folder> <module>"
    name: it is kept, say so. Ask.
 4. Apply with `--apply`. Nothing is committed: tell the user what changed
    (`git status` in the project).
+5. If the module has a plugin, it is only declared: offer
+   `sh tools/py.sh setup_claude.py --project=<folder>` (plan, ask, `--apply`),
+   then `/reload-plugins` in the project's session.

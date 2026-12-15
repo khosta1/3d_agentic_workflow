@@ -12,10 +12,16 @@ the tool that lays projects down and keeps them current.
 | `plugins/` | a Claude Code plugin marketplace: `core` (every project) and one plugin per module that has behaviour (`houdini`, `nuke`, `blender`: MCP bridges to the app) |
 | `scaffold/<module>/` | the files a project owns, copied once and then edited by the project; `module.toml` says what each module asks |
 | `shared/` | the source of files several plugins carry (the bridge, `py.sh`); `tools/sync_shared.py` copies them |
-| `tools/` | `bootstrap.py` (new, add, remove, update, status), `registry.py` (the books), `release.py` and its checks |
+| `tools/` | `bootstrap.py` (new, add, remove, update, status), `registry.py` (the books), `setup_claude.py` (installs the plugins a settings file declares), `release.py` and its checks |
 | `docs/workflow.html` | every skill, agent, hook and script, and the architecture. Open it in a browser. |
 
 ## How to use it
+
+**First, once:** `python tools/setup_claude.py --apply` installs the plugin
+marketplace and the core plugin that `.claude/settings.json` declares (nothing
+installs them by itself; the VS Code panel never does). If a user's session
+has no `/core:` skills, this is why: offer the plan (`python tools/setup_claude.py`),
+then `--apply`, then `/reload-plugins`.
 
 Open this folder in Claude Code, then:
 
