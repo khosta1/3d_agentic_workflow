@@ -1,0 +1,15 @@
+# scaffold/nuke — a project that works inside Nuke.
+[module]
+name        = "nuke"
+plugin      = "nuke"
+requires    = ["core"]
+description = "Nuke: the nuke plugin (MCP bridge to the open Nuke session + the mcp-setup skill) and the Nuke section of AGENTS.md."
+
+[ask]
+NUKE_VERSION = { prompt = "The version this project is pinned to", default = "17.1" }
+
+[sections]
+agents = "AGENTS.section.md"
+
+[gitignore]
+lines = ["*.nk~", "*.nk.autosave", "*.autosave"]

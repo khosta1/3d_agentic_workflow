@@ -1,0 +1,15 @@
+# scaffold/blender — a project that works inside Blender.
+[module]
+name        = "blender"
+plugin      = "blender"
+requires    = ["core"]
+description = "Blender: the blender plugin (MCP bridge to the open Blender session + the mcp-setup skill) and the Blender section of AGENTS.md."
+
+[ask]
+BLENDER_VERSION = { prompt = "The version this project is pinned to", default = "4.2" }
+
+[sections]
+agents = "AGENTS.section.md"
+
+[gitignore]
+lines = ["*.blend1", "*.blend2", "*.blend@"]

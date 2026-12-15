@@ -1,0 +1,38 @@
+# projects.example.toml — the format of the registry, with made-up entries.
+#
+# The real registry is per user and never in this repo: it lists your projects
+# and where they sit on your machine. It lives in the per-user folder
+#   Linux/macOS  ~/.config/<baseline name>/projects.toml
+#   Windows      %APPDATA%\<baseline name>\projects.toml
+# (override: [registry] dir in baseline.toml, or $AGENTIC_CONFIG_DIR).
+# registry.py creates it on first use; /register --scan fills it from gh.
+#
+# Stores only what cannot be computed. Git state, lock drift, STATUS phase and
+# open asks are read live from the project, never stored: stored data that
+# could be computed drifts.
+#
+# state:    active | paused | archived | legacy
+#           legacy = made before this baseline; registered so it is known,
+#           read only, never migrated
+# modules:  the modules bootstrap applied (empty for legacy)
+# version:  the baseline version last applied (from the project's .ai-base.lock)
+# scaffold: legacy only: what older copy of a workflow it carries, free text
+# path:     where it is on THIS machine; missing = not cloned here
+
+[[project]]
+id       = "example-tool"
+remote   = "github.com/OWNER/example-tool"
+path     = "~/Code/example-tool"
+state    = "active"
+modules  = ["core", "python"]
+version  = "7.0.0"
+language = "Python"
+note     = "A made-up project bootstrapped from this baseline."
+
+[[project]]
+id       = "old-game"
+remote   = "github.com/OWNER/old-game"
+state    = "legacy"
+scaffold = "none"
+language = "C++"
+note     = "Older than the baseline: known, never touched."

@@ -1,0 +1,14 @@
+# generated views: rebuilt, never committed
+docs/views/
+context/
+
+# machine-local
+.claude/settings.local.json
+CLAUDE.local.md
+.claude/shots/
+logs/
+
+# python
+__pycache__/
+*.pyc
+.venv/

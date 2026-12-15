@@ -1,0 +1,36 @@
+# release.toml — what tools/release.py copies into the clean release.
+#
+# The release is the product: what another person clones to make projects.
+# This repo's own record (journal, STATUS, decisions, gotchas, ROADMAP,
+# machine.md, design.html), the seed material and anyone's registry stay here.
+# Paths ending in / are folders. tools/check_portable.py scans the same set.
+
+include = [
+  "baseline.toml",
+  "release.toml",
+  ".claude-plugin/",
+  "plugins/",
+  "scaffold/",
+  "tools/",
+  "shared/",
+  ".claude/skills/",
+  "registry/projects.example.toml",
+  "index.html",
+  "docs/workflow.html",
+  "README.md",
+  "CHANGELOG.md",
+  ".gitignore",
+]
+
+# Files from this folder replace the repo's at the root of the release: the
+# repo's own AGENTS.md / CLAUDE.md describe developing the baseline, the
+# release's describe using it. .claude/settings.json is written from
+# baseline.toml (the marketplace and the core plugin).
+overlay = "release/"
+
+# Glob patterns (fnmatch on the repo-relative path) dropped even inside an
+# included folder.
+exclude = [
+  "*/__pycache__/*",
+  "*.pyc",
+]

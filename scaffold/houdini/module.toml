@@ -1,0 +1,15 @@
+# scaffold/houdini — a project that works inside Houdini.
+[module]
+name        = "houdini"
+plugin      = "houdini"
+requires    = ["core"]
+description = "Houdini: the houdini plugin (MCP bridge to the open Houdini session + the mcp-setup skill) and the Houdini section of AGENTS.md."
+
+[ask]
+HOUDINI_VERSION = { prompt = "The version this project is pinned to", default = "21.0" }
+
+[sections]
+agents = "AGENTS.section.md"
+
+[gitignore]
+lines = ["backup/", "*.hip.bak", "*_bak*.hip", "geo/cache/"]

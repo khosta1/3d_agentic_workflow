@@ -1,0 +1,25 @@
+{
+  "name": "nuke",
+  "version": "7.0.0",
+  "description": "Nuke MCP bridge: lets Claude read and edit the open Nuke script (nuke_run, nuke_graph, nuke_status), and the mcp-setup skill that installs the Nuke side. Needs Python 3.11+.",
+  "author": {
+    "name": "khosta1"
+  },
+  "homepage": "https://github.com/khosta1/3d_agentic_workflow",
+  "repository": "https://github.com/khosta1/3d_agentic_workflow",
+  "keywords": [
+    "nuke",
+    "mcp",
+    "dcc",
+    "3d"
+  ],
+  "mcpServers": {
+    "nuke": {
+      "command": "sh",
+      "args": [
+        "${CLAUDE_PLUGIN_ROOT}/scripts/py.sh",
+        "mcp_server.py"
+      ]
+    }
+  }
+}

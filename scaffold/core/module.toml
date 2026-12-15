@@ -1,0 +1,39 @@
+# scaffold/core — what bootstrap.py reads to lay down a new project.
+#
+# Every file in this folder is copied to the project root, keeping its path,
+# EXCEPT this file and anything listed under [skip]. Once copied, the files
+# belong to the project: /update-project offers baseline changes as a
+# three-way diff, never overwrites an edited file.
+#
+# A default may use {dir} (the project folder's name).
+#
+# Placeholders are {{UPPER_CASE}}. Each one used in a file must be declared
+# below, under [ask] (asked once at bootstrap) or [auto] (filled by bootstrap).
+# No file may use an undeclared placeholder.
+
+[module]
+name        = "core"
+plugin      = "core"   # enabled as core@<marketplace name from baseline.toml>
+requires    = []
+description = "The docs every project keeps, the router, the roadmap format, and the core plugin enabled."
+
+[ask]
+PROJECT_NAME = { prompt = "Project name, as written in titles", default = "{dir}" }
+ONE_LINE     = { prompt = "What it is, in one sentence a newcomer understands" }
+CODE_DIR     = { prompt = "Folder holding the code the docs describe (covers: lines)", default = "src" }
+USER         = { prompt = "How the docs refer to you", default = "the user" }
+
+[auto]
+DATE             = "today, YYYY-MM-DD"
+BASELINE_VERSION = "the baseline version bootstrap runs from"
+MODULES          = "the modules chosen, comma-separated"
+BASELINE_NAME    = "[baseline] name in baseline.toml"
+MARKETPLACE_NAME = "[marketplace] name in baseline.toml"
+MARKETPLACE_REPO = "[marketplace] repo in baseline.toml, owner/repo"
+
+[skip]
+files = ["module.toml"]
+
+# Other modules may also have:
+# [sections] agents = "AGENTS.section.md"   inserted into AGENTS.md between marker lines
+# [gitignore] lines = [...]                  added to .gitignore as a marked block

@@ -1,0 +1,21 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(git status:*)",
+      "Bash(git log:*)",
+      "Bash(git diff:*)",
+      "Bash(git show:*)"
+    ]
+  },
+  "extraKnownMarketplaces": {
+    "{{MARKETPLACE_NAME}}": {
+      "source": {
+        "source": "github",
+        "repo": "{{MARKETPLACE_REPO}}"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "core@{{MARKETPLACE_NAME}}": true
+  }
+}

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Claude MCP bridge menu. Installed with the houdini plugin's bridge package. -->
+<mainMenu>
+  <menuBar>
+    <subMenu id="claude_mcp_menu">
+      <label>Claude</label>
+      <scriptItem id="claude_mcp_start">
+        <label>Start MCP bridge</label>
+        <scriptCode><![CDATA[import claude_bridge; claude_bridge.start()]]></scriptCode>
+      </scriptItem>
+      <scriptItem id="claude_mcp_stop">
+        <label>Stop MCP bridge</label>
+        <scriptCode><![CDATA[import claude_bridge; claude_bridge.stop()]]></scriptCode>
+      </scriptItem>
+      <scriptItem id="claude_mcp_status">
+        <label>MCP bridge status</label>
+        <scriptCode><![CDATA[import claude_bridge; claude_bridge.status()]]></scriptCode>
+      </scriptItem>
+    </subMenu>
+  </menuBar>
+</mainMenu>

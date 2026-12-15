@@ -1,0 +1,25 @@
+{
+  "name": "houdini",
+  "version": "7.0.0",
+  "description": "Houdini MCP bridge: lets Claude read and edit the open Houdini session (houdini_run, houdini_scene, houdini_status), and the mcp-setup skill that installs the Houdini side. Needs Python 3.11+.",
+  "author": {
+    "name": "khosta1"
+  },
+  "homepage": "https://github.com/khosta1/3d_agentic_workflow",
+  "repository": "https://github.com/khosta1/3d_agentic_workflow",
+  "keywords": [
+    "houdini",
+    "mcp",
+    "dcc",
+    "3d"
+  ],
+  "mcpServers": {
+    "houdini": {
+      "command": "sh",
+      "args": [
+        "${CLAUDE_PLUGIN_ROOT}/scripts/py.sh",
+        "mcp_server.py"
+      ]
+    }
+  }
+}

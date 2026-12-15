@@ -1,0 +1,13 @@
+{
+  "extraKnownMarketplaces": {
+    "3d-agentic": {
+      "source": {
+        "source": "github",
+        "repo": "khosta1/3d_agentic_workflow"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "core@3d-agentic": true
+  }
+}

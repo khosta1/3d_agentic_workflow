@@ -1,0 +1,16 @@
+# scaffold/python — a Python project (library, tool or app).
+[module]
+name        = "python"
+plugin      = ""
+requires    = ["core"]
+description = "Python: tools/check.py (parse + import every module, stdlib only), the check skill, the Python rules."
+
+[ask]
+TEST_CMD = { prompt = "The test command, or 'none' if there are no tests yet", default = "none" }
+PY_MIN   = { prompt = "Oldest Python the code must run on", default = "3.11" }
+
+[sections]
+agents = "AGENTS.section.md"
+
+[gitignore]
+lines = [".pytest_cache/", ".mypy_cache/", ".ruff_cache/", "*.egg-info/", "dist/"]

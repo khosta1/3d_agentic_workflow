@@ -1,0 +1,26 @@
+{
+  "description": "core: orientation at session start and after compaction, a compaction warning, a doc-drift note. Reasoning: HOOKS.md.",
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          { "type": "command", "command": "sh \"${CLAUDE_PLUGIN_ROOT}/scripts/py.sh\" orient.py", "timeout": 60 }
+        ]
+      }
+    ],
+    "PreCompact": [
+      {
+        "hooks": [
+          { "type": "command", "command": "sh \"${CLAUDE_PLUGIN_ROOT}/scripts/py.sh\" precompact.py", "timeout": 15 }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          { "type": "command", "command": "sh \"${CLAUDE_PLUGIN_ROOT}/scripts/py.sh\" doc_drift.py", "timeout": 20 }
+        ]
+      }
+    ]
+  }
+}

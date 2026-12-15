@@ -1,0 +1,32 @@
+# baseline.toml — the identity of this baseline, in one place.
+#
+# Everything that names the baseline, its owner or where it is published is
+# read from here: the two plugin manifests (tools/sync_manifests.py writes
+# them), the scaffold's {{BASELINE_NAME}} / {{MARKETPLACE_*}} blanks
+# (bootstrap.py fills them), and tools/check_portable.py, which refuses these
+# strings anywhere else in the product. Fork the baseline: change this file,
+# run `python tools/sync_manifests.py`, done.
+
+[baseline]
+name        = "3d_agentic_workflow"
+version     = "7.0.0"
+description = "The baseline for agentic coding projects. One plugin per module; a project enables the ones it uses."
+
+[marketplace]
+name  = "3d-agentic"                       # projects enable plugins as <plugin>@<name>
+owner = "khosta1"                          # shown as the marketplace owner
+repo  = "khosta1/3d_agentic_workflow_dev"  # this development repo (source of the releases)
+
+[release]
+# Where tools/release.py's clean copy is pushed (by hand, never by the tool).
+# When set, it is what projects install from: their settings.json marketplace,
+# the plugins' homepage, the release copy's own settings. Empty = marketplace.repo.
+repo = "khosta1/3d_agentic_workflow"
+
+[registry]
+# Folder holding the per-user registry (projects.toml) and private.toml.
+# Empty = the default per-user config folder:
+#   Linux/macOS  $XDG_CONFIG_HOME/<baseline name>, else ~/.config/<baseline name>
+#   Windows      %APPDATA%\<baseline name>
+# The environment variable AGENTIC_CONFIG_DIR overrides both.
+dir = ""

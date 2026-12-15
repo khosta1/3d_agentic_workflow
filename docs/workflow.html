@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agentic workflow baseline: tools and architecture</title>
+<meta name="claude:search" content="Reference page for an agentic coding workflow baseline: the architecture (plugin marketplace, scaffold modules, bootstrap and registry tools, app MCP bridges for Houdini, Nuke and Blender) and an inventory of every skill, agent, hook, script and tool.">
+<!-- covers: plugins/**, scaffold/**, tools/**, shared/**, .claude/skills/** -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10191e);--ink:light-dark(#121212,#e9eef1);--mute:light-dark(#4a5560,#a9b6bf);--red:light-dark(#e3120b,#ff5a4f);--slate:light-dark(#2e6f8e,#7fb8d4);--panel:light-dark(#e3ecf0,#18262e);--rule:light-dark(#c9d3d8,#2b3b45)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,52px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.alt{background:var(--panel)}
+.alt .panel,.alt pre{background:var(--bg)}
+.wrap{max-width:1240px;margin:0 auto}
+.tab{display:inline-block;background:var(--red);color:#fff;font-weight:600;font-size:14px;padding:4px 10px}
+h1,h2,h3{font-family:"Source Serif 4",Georgia,serif;font-weight:600;line-height:1.08;margin:0 0 .45em}
+h1{font-size:clamp(32px,5vw,50px);margin-top:14px;max-width:24ch}
+h2{font-size:clamp(26px,3.4vw,36px)}
+h3{font-size:21px;margin-top:1.3em}
+p,li{max-width:72ch}
+.lede{font-size:18px}
+.note,small{font-size:13.5px;color:var(--mute)}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--rule)}
+nav .scroll{display:flex;gap:4px;max-width:1240px;margin:0 auto;padding:0 max(5vw,16px)}
+nav a{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0 12px;color:var(--ink);text-decoration:none;font-weight:600;font-size:15px;border-bottom:3px solid transparent}
+nav a:hover{border-color:var(--red)}
+a:focus-visible,button:focus-visible{outline:3px solid var(--slate);outline-offset:2px}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere;font:14px/1.5 ui-monospace,Consolas,monospace}
+pre{background:var(--panel);padding:14px 16px;margin:0}
+html{scroll-padding-top:60px}
+figure{margin:0}figcaption{font-size:14px;color:var(--mute);margin-top:8px;max-width:80ch}
+svg{display:block;width:100%;height:auto}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:20px 32px;align-items:start}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:0;border-top:2px solid var(--ink);margin-top:24px}
+.figs div{padding:12px 16px 4px 0}
+.figs b{display:block;font:600 clamp(34px,4vw,46px)/1 "Source Serif 4",serif}
+.figs b.r{color:var(--red)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:10px 14px 10px 0;border-top:1px solid var(--rule)}
+th{font-weight:600;border-top:2px solid var(--ink)}
+td:first-child{font-weight:600}
+td code{font-size:13.5px}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:1px 7px;margin:1px 0;white-space:nowrap}
+.live{background:var(--slate);color:#fff}
+.test{background:var(--panel);color:var(--ink);border:1px solid var(--rule)}
+.plan{border:1px dashed var(--mute);color:var(--mute)}
+.alt .test{background:var(--bg)}
+.steps{list-style:none;padding:0;margin:0}
+.steps li{display:grid;grid-template-columns:9.5em minmax(0,1fr);gap:16px;border-top:1px solid var(--rule);padding:12px 0;max-width:none}
+.steps li b{font-family:"Source Serif 4",serif;font-size:19px}
+.steps li.key b{color:var(--red)}
+.rm{display:grid;gap:6px}
+.rm div{display:grid;grid-template-columns:3.2em minmax(0,1fr) 7.5em;gap:12px;align-items:center;border-top:1px solid var(--rule);padding:7px 0;font-size:15px}
+.rm i{font-style:normal;font-weight:600;font-size:13px;text-align:right}
+.rm .d i{color:var(--slate)}.rm .n i{color:var(--red)}.rm .l i{color:var(--mute)}
+.copy{float:right;min-height:44px;padding:0 14px;font:600 14px Inter,sans-serif;background:var(--ink);color:var(--bg);border:0;cursor:pointer}
+.panel{background:var(--panel);padding:18px 20px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:600}.stack td:empty{display:none}.steps li{grid-template-columns:minmax(0,1fr);gap:4px}.rm div{grid-template-columns:3.2em minmax(0,1fr)}.rm i{grid-column:2;text-align:left}}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band" style="padding-bottom:0"><div class="wrap">
+<span class="tab">Reference · the baseline</span>
+<h1>A baseline that makes projects and keeps them current: 5 plugins, 6 modules, 3 views</h1>
+</div></header>
+<nav aria-label="Sections"><div class="scroll">
+<a href="#arch">Architecture</a><a href="#session">A session</a><a href="#skills">Skills</a><a href="#agents">Agents &amp; hooks</a><a href="#modules">Modules</a><a href="#bridges">App bridges</a><a href="#scripts">Scripts</a><a href="#tools">Tools</a><a href="#docs">Docs</a><a href="#state">State</a><a href="#use">Use it</a>
+</div></nav>
+<main>
+<section id="arch" class="band"><div class="wrap">
+<p class="lede">The baseline is one repository that is three things at once: a <b>plugin marketplace</b> (behaviour every project shares, updated in one place), a <b>scaffold</b> of modules (files each project owns, copied once) and the <b>tools</b> that lay projects down, update them by three-way merge, and keep the books on every project.</p>
+<figure><svg viewBox="0 0 1000 560" role="img" aria-label="The baseline repository holds the plugin marketplace, the scaffold modules and the tools. Plugins are installed from GitHub into a Claude Code session; bootstrap copies the scaffold into a project and writes its lock; the registry in the per-user folder tracks projects; app plugins reach Houdini, Nuke or Blender through a local MCP bridge.">
+<defs><marker id="m1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker>
+<marker id="m2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--red)"/></marker></defs>
+<g font-family="Inter,sans-serif" font-size="14" fill="currentColor">
+<rect x="10" y="10" width="350" height="410" fill="var(--panel)"/>
+<text x="26" y="38" font-weight="600" font-size="17">the baseline repo</text>
+<text x="26" y="58" font-size="13" fill="var(--mute)">identity in baseline.toml · on GitHub</text>
+<rect x="26" y="72" width="318" height="112" fill="var(--bg)" stroke="var(--red)" stroke-width="2.5"/>
+<text x="38" y="96" font-weight="600">plugins/ · a marketplace</text>
+<text x="38" y="120">core: 14 skills · 2 agents · 3 hooks</text>
+<text x="38" y="144">houdini · nuke · blender:</text>
+<text x="38" y="166">MCP server + bridge + mcp-setup</text>
+<rect x="26" y="196" width="318" height="70" fill="var(--bg)" stroke="currentColor"/>
+<text x="38" y="220" font-weight="600">scaffold/ · 6 modules</text>
+<text x="38" y="244">core · cpp · python · houdini · nuke · blender</text>
+<rect x="26" y="278" width="318" height="70" fill="var(--bg)" stroke="currentColor"/>
+<text x="38" y="302" font-weight="600">tools/</text>
+<text x="38" y="326">bootstrap · registry · release · checks</text>
+<text x="26" y="378" font-size="13">shared/ → copied into the app plugins</text>
+<text x="26" y="400" font-size="13">.claude/skills/ → /new-project, /projects …</text>
+
+<rect x="10" y="440" width="350" height="110" fill="none" stroke="currentColor" stroke-dasharray="6 5"/>
+<text x="26" y="466" font-weight="600">per-user folder (never in a repo)</text>
+<text x="26" y="492" font-size="13">projects.toml: every project, where it is</text>
+<text x="26" y="514" font-size="13">private.toml: words a release must not contain</text>
+<text x="26" y="536" font-size="13" fill="var(--mute)">~/.config/&lt;name&gt; · %APPDATA%\&lt;name&gt;</text>
+
+<rect x="430" y="10" width="220" height="80" fill="var(--panel)"/>
+<text x="446" y="34" font-weight="600" font-size="15">Houdini · Nuke · Blender</text>
+<text x="446" y="56" font-size="12.5">bridge started from its menu</text>
+<text x="446" y="78" font-size="12.5" fill="var(--mute)">127.0.0.1 + token · 1 call = 1 undo</text>
+<line x1="540" y1="94" x2="540" y2="126" stroke="currentColor" stroke-width="2" marker-start="url(#m1)" marker-end="url(#m1)"/>
+<text x="550" y="115" font-size="12.5">MCP</text>
+
+<rect x="430" y="130" width="220" height="250" fill="none" stroke="currentColor" stroke-width="2"/>
+<text x="446" y="158" font-weight="600" font-size="16">Claude Code session</text>
+<text x="446" y="190" font-size="13">SessionStart → orient.py</text>
+<text x="446" y="216" font-size="13">skills /core:handoff …</text>
+<text x="446" y="242" font-size="13">agents explorer, doc-writer</text>
+<text x="446" y="268" font-size="13">Stop → doc_drift.py</text>
+<text x="446" y="294" font-size="13">PreCompact → precompact.py</text>
+<text x="446" y="320" font-size="13">MCP: houdini_run, nuke_graph …</text>
+<text x="446" y="358" font-size="12.5" fill="var(--mute)">scripts run through py.sh (3.11+)</text>
+
+<rect x="720" y="10" width="270" height="540" fill="none" stroke="currentColor" stroke-width="2"/>
+<text x="736" y="38" font-weight="600" font-size="17">a project</text>
+<rect x="736" y="56" width="238" height="56" fill="var(--panel)"/>
+<text x="748" y="80" font-weight="600" font-size="13">.claude/settings.json</text>
+<text x="748" y="100" font-size="12.5">enabledPlugins: core@…, houdini@…</text>
+<text x="748" y="146">AGENTS.md (+ module sections)</text>
+<text x="748" y="174">CLAUDE.md · ROADMAP.md</text>
+<text x="748" y="202">docs/STATUS.md (≤ 40 lines)</text>
+<text x="748" y="230">docs/ journal · decisions ·</text>
+<text x="748" y="252">gotchas · features · architecture</text>
+<text x="748" y="280">docs/plans/ · History/</text>
+<text x="748" y="308">docs/views/ (generated)</text>
+<text x="748" y="336">.claude/skills/build or check</text>
+<rect x="736" y="400" width="238" height="56" fill="var(--panel)"/>
+<text x="748" y="424" font-weight="600" font-size="13">.ai-base.lock · .ai-base/base/</text>
+<text x="748" y="444" font-size="12.5">what was laid down, for updates</text>
+<text x="748" y="500" font-size="12.5" fill="var(--mute)">its own code: src/ …</text>
+
+<line x1="344" y1="128" x2="426" y2="196" stroke="var(--red)" stroke-width="2.5" marker-end="url(#m2)"/>
+<text x="352" y="112" font-size="12.5" fill="var(--red)" font-weight="600">installed</text>
+<text x="352" y="126" font-size="12.5" fill="var(--red)" font-weight="600">from GitHub</text>
+<line x1="736" y1="96" x2="654" y2="150" stroke="currentColor" stroke-width="1.8" marker-end="url(#m1)"/>
+<text x="660" y="176" font-size="12.5">enables</text>
+<line x1="654" y1="255" x2="732" y2="255" stroke="currentColor" stroke-width="2" marker-start="url(#m1)" marker-end="url(#m1)"/>
+<text x="660" y="242" font-size="12.5">reads +</text><text x="660" y="276" font-size="12.5">writes</text>
+<path d="M344,313 H395 V428 H732" fill="none" stroke="currentColor" stroke-width="1.6" marker-end="url(#m1)"/>
+<text x="410" y="420" font-size="12.5">bootstrap: copy, fill, write the lock</text>
+<line x1="360" y1="500" x2="732" y2="500" stroke="currentColor" stroke-width="1.6" stroke-dasharray="6 5" marker-end="url(#m1)"/>
+<text x="380" y="492" font-size="12.5">registry: knows where it is, reads its state live</text>
+</g></svg>
+<figcaption>A project never contains the plugins' files: it names them in its settings and Claude Code installs them. What it owns (docs, rules, build skill) is copied once and merged on update. The registry lives in a per-user folder, never in a repo.</figcaption>
+</figure>
+<div class="figs">
+<div><b class="r">5</b>plugins</div><div><b>14</b>core skills</div><div><b>6</b>modules</div><div><b>3</b>views</div><div><b>15</b>core scripts, 2,352 lines</div><div><b>6</b>baseline tools</div>
+</div>
+</div></section>
+
+<section id="session" class="band alt"><div class="wrap">
+<h2>What happens in a session</h2>
+<p class="lede">The hooks open and guard the session; the skills write the docs at the moments things happen. The step in red: after a compaction, the state comes back into context.</p>
+<ol class="steps">
+<li><b>Session starts</b><div><code>orient.py</code>: last commits, git status, open bugs and <code>@ask</code> items from ROADMAP.md, stale docs. <span class="tag live">into Claude's context · seen live</span></div></li>
+<li><b>Work</b><div><code>/core:decide</code> and <code>/core:gotcha</code> the moment something is decided or bites; <code>explorer</code> answers "where is X" in its own context; app tools (<code>houdini_scene</code>, <code>nuke_run</code>…) act in the open app.</div></li>
+<li><b>Each answer ends</b><div><code>doc_drift.py</code>: code changed and no doc did? One note naming the files, once per new set. <span class="tag test">to you · tested by script</span></div></li>
+<li><b>Compaction starts</b><div><code>precompact.py</code>: "run the handoff now if anything is half-done". <span class="tag test">to you · tested by script</span></div></li>
+<li class="key"><b>Compaction ends</b><div><code>orient.py</code> again, with STATUS.md, the newest journal entry and a request for the handoff. <span class="tag test">into context · tested by script</span></div></li>
+<li><b>Before done</b><div><code>/core:invariants</code>: every invariant, then <code>arch_check.py</code> against the declared layers.</div></li>
+<li><b>Session ends</b><div><code>/core:handoff</code>: journal, STATUS.md, ROADMAP, then <code>docs/views/roadmap.html</code> rebuilt. Never commits.</div></li>
+</ol>
+</div></section>
+
+<section id="skills" class="band"><div class="wrap">
+<h2>Skills: each one writes a specific doc at a specific moment</h2>
+<p>Claude can start any of them when the description matches, except <b>retire</b>, which only you run. The baseline itself has its own: <code>/new-project</code>, <code>/add-module</code>, <code>/remove-module</code>, <code>/update-project</code>, <code>/projects</code>, <code>/register</code>, <code>/release</code> (you only).</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Skill</th><th>What it does</th><th>Writes</th><th>When</th></tr></thead>
+<tbody>
+<tr><td><code>/core:handoff</code></td><td>Closes the session in writing: journal entry, STATUS.md rewritten, ROADMAP ticked, then the roadmap view rebuilt.</td><td>journal, STATUS, ROADMAP, docs/views/roadmap.html</td><td>you or Claude; asked for after a compaction</td></tr>
+<tr><td><code>/core:plan-feature</code></td><td>A plan in docs/plans/ with status, roadmap ids and open questions in frontmatter; stops for approval.</td><td>docs/plans/&lt;name&gt;.md</td><td>before non-trivial work</td></tr>
+<tr><td><code>/core:decide</code></td><td>A choice with the reasoning that makes it re-checkable; rejected ideas stated fairly; reversals keep the old rule.</td><td>decisions.md</td><td>when a choice is made</td></tr>
+<tr><td><code>/core:gotcha</code></td><td>A numbered, dated trap: symptom in searchable words, cause, fix, the rule that prevents the next.</td><td>gotchas.md</td><td>when something bites</td></tr>
+<tr><td><code>/core:retire</code></td><td>The argument for removed code into History/, features line flipped; then the code may go.</td><td>History/, features.md</td><td>you only</td></tr>
+<tr><td><code>/core:invariants</code></td><td>Every invariant, one line each, then the layer check. Stops on any risk.</td><td>a report</td><td>before calling a change done</td></tr>
+<tr><td><code>/core:recall</code></td><td>Searches past transcripts, then promotes the find into the right doc.</td><td>the doc it belongs to</td><td>"did we already try…"</td></tr>
+<tr><td><code>/core:stale</code></td><td>Judges each drifted doc: still true, wrong, incomplete, obsolete.</td><td>the drifted docs</td><td>when orientation reports drift</td></tr>
+<tr><td><code>/core:map</code></td><td>Regenerates the code map and reads where the weight sits.</td><td>docs/views/ (gitignored)</td><td>after files move</td></tr>
+<tr><td><code>/core:plan-view</code></td><td>The roadmap as a page; names what waits on you.</td><td>docs/views/roadmap.html</td><td>"show me the roadmap"</td></tr>
+<tr><td><code>/core:chart</code></td><td>An analysis chart from a data file, with a reading of what it shows.</td><td>docs/views/charts/ or docs/charts/</td><td>"plot this"</td></tr>
+<tr><td><code>/core:arch-view</code></td><td>Layers and real imports as a picture; red where forbidden.</td><td>docs/views/architecture.html</td><td>before a refactor</td></tr>
+<tr><td><code>/core:doc-ritual</code></td><td>Which event goes into which doc, and in what register.</td><td>tells where</td><td>when unsure</td></tr>
+<tr><td><code>/core:skill-writing</code></td><td>Whether a procedure should be a skill, and how to write one that fires.</td><td>.claude/skills/</td><td>when making a skill</td></tr>
+<tr><td><code>/houdini:mcp-setup · /nuke:mcp-setup · /blender:mcp-setup</code></td><td>Installs, checks or removes the app's side of the MCP bridge, dry run first.</td><td>the app's user folder</td><td>to connect Claude to the app</td></tr>
+</tbody></table></div>
+</div></section>
+
+<section id="agents" class="band alt"><div class="wrap">
+<h2>Agents and hooks</h2>
+<div class="cols">
+<div>
+<h3 style="margin-top:0">Agents: work in their own context</h3>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Agent</th><th>Job</th><th>Can</th></tr></thead>
+<tbody>
+<tr><td>explorer</td><td>"Where is X, what calls Y": the answer with <code>file:line</code>, never file dumps. Code map first, grep next, files last.</td><td>read only</td></tr>
+<tr><td>doc-writer</td><td>Reads a diff and fixes the docs it makes false. Argues, never paraphrases.</td><td>edits docs only</td></tr>
+</tbody></table></div>
+</div>
+<div>
+<h3 style="margin-top:0">Hooks of the core plugin</h3>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Event</th><th>Script</th><th>Output goes</th></tr></thead>
+<tbody>
+<tr><td>SessionStart</td><td>orient.py (startup, resume, clear, compact)</td><td>Claude's context; exports <code>AGENTIC_CORE</code></td></tr>
+<tr><td>PreCompact</td><td>precompact.py</td><td>you, as a systemMessage</td></tr>
+<tr><td>Stop</td><td>doc_drift.py</td><td>you, once per new set of files</td></tr>
+</tbody></table></div>
+<p class="note">All run through <code>py.sh</code> and always exit 0: a hook that exits non-zero has its output dropped. Reasoning: <code>plugins/core/HOOKS.md</code>.</p>
+</div>
+</div>
+</div></section>
+
+<section id="modules" class="band"><div class="wrap">
+<h2>Modules: what a project is assembled from</h2>
+<p>Each is <code>scaffold/&lt;module&gt;/</code> (files the project owns, a <code>module.toml</code> of questions) and, when it has behaviour, a plugin. <code>bootstrap.py</code> copies and fills the files, adds the module's AGENTS.md section and gitignore lines between marker lines, enables its plugin, and records everything in <code>.ai-base.lock</code>.</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Module</th><th>Plugin</th><th>Lays down</th><th>Asks</th></tr></thead>
+<tbody>
+<tr><td><code>core</code></td><td>core</td><td>AGENTS.md, CLAUDE.md, ROADMAP.md, docs/ (STATUS, journal, decisions, gotchas, features, architecture, machine, sources, conventions, plans, History), settings</td><td>name, one line, code folder, how docs refer to you</td></tr>
+<tr><td><code>cpp</code></td><td>—</td><td>build skill (who builds, the one command, the report), C++ rules, AGENTS section, gitignore</td><td>build and configure commands, who builds</td></tr>
+<tr><td><code>python</code></td><td>—</td><td>tools/check.py (parse + import everything), check skill, Python rules, AGENTS section</td><td>test command, oldest Python</td></tr>
+<tr><td><code>houdini</code></td><td>houdini</td><td>AGENTS section; plugin: MCP server + bridge (package in the Houdini prefs, Claude menu)</td><td>Houdini version</td></tr>
+<tr><td><code>nuke</code></td><td>nuke</td><td>AGENTS section; plugin: MCP server + bridge (~/.nuke, Claude menu)</td><td>Nuke version</td></tr>
+<tr><td><code>blender</code></td><td>blender</td><td>AGENTS section; plugin: MCP server + bridge (add-on, Claude menu in the top bar)</td><td>Blender version</td></tr>
+</tbody></table></div>
+<p class="note">Update is a real three-way merge: the copy laid down (<code>.ai-base/base/</code>) is the ancestor, the project's file is one side, the baseline's new version the other. Unedited files are replaced, edits kept, overlapping changes left with conflict markers and reported.</p>
+</div></section>
+
+<section id="bridges" class="band alt"><div class="wrap">
+<h2>App bridges: Claude inside Houdini, Nuke and Blender</h2>
+<div class="cols">
+<div>
+<p>One design for all three (<code>shared/bridge/</code>). The MCP server ships in the app's plugin and is registered when the plugin is enabled; the app's side is installed once per machine by <code>/&lt;app&gt;:mcp-setup</code>, which shows its plan first.</p>
+<pre><code>Claude Code ──stdio──&gt; mcp_server.py + app.py
+            ──TCP 127.0.0.1──&gt; bridge in the app
+               token: ~/.claude-bridges/&lt;app&gt;.json</code></pre>
+</div>
+<div class="scroll"><table class="stack">
+<thead><tr><th>App</th><th>Tools</th><th>Installed as</th></tr></thead>
+<tbody>
+<tr><td>Houdini</td><td><code>houdini_scene</code>, <code>houdini_run</code>, <code>houdini_status</code></td><td>a package in each houdiniXX.Y pref folder; Claude menu; <code>hython</code> headless</td></tr>
+<tr><td>Nuke</td><td><code>nuke_graph</code>, <code>nuke_run</code>, <code>nuke_status</code></td><td><code>~/.nuke/claude_mcp_bridge/</code> + a marked block in menu.py</td></tr>
+<tr><td>Blender</td><td><code>blender_scene</code>, <code>blender_run</code>, <code>blender_status</code></td><td>an add-on in each version's user add-ons; top-bar Claude menu; <code>blender -b</code> headless</td></tr>
+</tbody></table></div>
+</div>
+<p class="note">Whatever reaches the bridge runs as Python in the app, so: localhost only, a token new at each start in a file only you can read, started by hand from the app's menu, stopped when the app quits. Each call is one undo step.</p>
+</div></section>
+
+<section id="scripts" class="band"><div class="wrap">
+<h2>Core scripts: Python standard library, 3.11 or newer</h2>
+<p>In <code>plugins/core/scripts/</code>. Each finds the project from Claude Code's project folder or git, never from its own location. From Bash: <code>sh "$AGENTIC_CORE/scripts/py.sh" &lt;script&gt;</code>. Generated pages go to <code>docs/views/</code>, gitignored, each with a footer saying what it was built from.</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Script</th><th>Job</th><th>Used by</th><th>Lines</th></tr></thead>
+<tbody>
+<tr><td><code>py.sh</code></td><td>Finds Python 3.11+ ($AGENTIC_PYTHON, py -3, python3.14…3.11, python3, python), runs the script; exits 0 with the reason when none is found.</td><td>every hook, skill and MCP server</td><td>42</td></tr>
+<tr><td><code>_common.py</code></td><td>Project root (CLAUDE_PROJECT_DIR, then git, then cwd), utf-8 output on Windows consoles, a safe git call.</td><td>all scripts</td><td>56</td></tr>
+<tr><td><code>orient.py</code></td><td>The SessionStart text and the compaction branch; exports AGENTIC_CORE. Skips code fences in ROADMAP.md.</td><td>SessionStart</td><td>173</td></tr>
+<tr><td><code>precompact.py</code></td><td>The compaction warning.</td><td>PreCompact</td><td>25</td></tr>
+<tr><td><code>doc_drift.py</code></td><td>Code changed and no doc did: one note per new set of files per session.</td><td>Stop</td><td>84</td></tr>
+<tr><td><code>stale.py</code></td><td>Docs (and docs/ HTML pages) older than the code they cover, from their covers line and git dates.</td><td>orient.py, /core:stale</td><td>146</td></tr>
+<tr><td><code>recall.py</code></td><td>Searches past Claude Code transcripts of this project, or all.</td><td>/core:recall</td><td>189</td></tr>
+<tr><td><code>budget.py</code></td><td>Token cost of what loads every session: AGENTS.md + CLAUDE.md ≤ 150 lines, imported files (STATUS.md ≤ 40) counted.</td><td>by hand</td><td>185</td></tr>
+<tr><td><code>codemap.py</code></td><td>docs/views/codemap.html (+ --json): types, fields, functions, includes, weight chart. Python exact, C/C++ by pattern.</td><td>/core:map</td><td>495</td></tr>
+<tr><td><code>viewkit.py</code></td><td>The page shell every view shares: light/dark, one file, no network, a provenance footer.</td><td>the views</td><td>71</td></tr>
+<tr><td><code>_roadmap.py</code></td><td>Reads ROADMAP items (skipping fences) and plan frontmatter.</td><td>plan_view.py</td><td>79</td></tr>
+<tr><td><code>plan_view.py</code></td><td>docs/views/roadmap.html from ROADMAP.md, docs/plans/ and STATUS.md.</td><td>/core:plan-view, /core:handoff</td><td>150</td></tr>
+<tr><td><code>chart.py</code></td><td>Ad-hoc chart from CSV/JSON: bar, line, scatter, hist, heat. Scratch by default; --keep with the data's SHA-1.</td><td>/core:chart</td><td>273</td></tr>
+<tr><td><code>arch_check.py</code></td><td>Real imports (Python ast, C/C++ includes) against the layers declared in architecture.md; forbidden modules.</td><td>/core:invariants</td><td>224</td></tr>
+<tr><td><code>arch_view.py</code></td><td>docs/views/architecture.html: layers as boxes, real imports as arrows, red where forbidden.</td><td>/core:arch-view</td><td>160</td></tr>
+</tbody></table></div>
+</div></section>
+
+<section id="tools" class="band alt"><div class="wrap">
+<h2>The baseline's tools</h2>
+<p>In <code>tools/</code> of the baseline, run as <code>sh tools/py.sh &lt;tool&gt;</code>. Everything that writes prints a plan first and writes only with <code>--apply</code>; nothing ever commits or pushes.</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Tool</th><th>Job</th><th>Behind</th><th>Lines</th></tr></thead>
+<tbody>
+<tr><td><code>bootstrap.py</code></td><td>new · add · remove · update · status · lint · modules. Dry run unless --apply; three-way update against the copy laid down.</td><td>/new-project, /add-module, /remove-module, /update-project</td><td>614</td></tr>
+<tr><td><code>registry.py</code></td><td>list (state computed live) · show · add · set · scan (gh). The file is per user, outside the repo.</td><td>/projects, /register</td><td>259</td></tr>
+<tr><td><code>release.py</code></td><td>Copies only the product (release.toml) into a clean folder, then checks it. Never pushes.</td><td>/release</td><td>104</td></tr>
+<tr><td><code>check_portable.py</code></td><td>Refuses home and drive paths, the owner outside baseline.toml, and the words in your private list.</td><td>release.py</td><td>101</td></tr>
+<tr><td><code>sync_manifests.py</code></td><td>Writes the plugin manifests' identity fields from baseline.toml.</td><td>/release</td><td>68</td></tr>
+<tr><td><code>sync_shared.py</code></td><td>Copies shared/ (bridge, py.sh) into every plugin that carries it.</td><td>/release</td><td>65</td></tr>
+</tbody></table></div>
+</div></section>
+
+<section id="docs" class="band"><div class="wrap">
+<h2>Docs in a project: one owner per fact, and what each session pays</h2>
+<p><code>{{BLANKS}}</code> are filled at bootstrap; <code>&lt;!-- TEMPLATE --&gt;</code> blocks are deleted by you once true.</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Doc</th><th>Owns</th><th>Written by</th><th>Loaded</th></tr></thead>
+<tbody>
+<tr><td><code>AGENTS.md</code></td><td>what the project is, its rules, where things are; ≤150 lines with CLAUDE.md</td><td>you, rarely</td><td>every session</td></tr>
+<tr><td><code>CLAUDE.md</code></td><td>imports AGENTS.md and STATUS.md; Claude-only notes</td><td>you, rarely</td><td>every session</td></tr>
+<tr><td><code>docs/STATUS.md</code></td><td>now: phase, next, open, blockers; ≤40 lines</td><td>handoff</td><td>every session</td></tr>
+<tr><td><code>ROADMAP.md</code></td><td>items in order, open bugs, @ask</td><td>handoff</td><td>bugs and asks by orient</td></tr>
+<tr><td><code>docs/journal.md</code></td><td>one entry per session: Done, Decided, Open, Next</td><td>handoff</td><td>after a compaction</td></tr>
+<tr><td><code>docs/decisions.md</code></td><td>choices, rejected ideas, reversals</td><td>decide</td><td>before proposing a design</td></tr>
+<tr><td><code>docs/gotchas.md</code></td><td>numbered traps</td><td>gotcha</td><td>before debugging</td></tr>
+<tr><td><code>docs/features.md</code></td><td>LIVE, DORMANT (with its switch), REMOVED</td><td>retire, handoff</td><td>on demand</td></tr>
+<tr><td><code>docs/History/</code></td><td>removed code and why</td><td>retire</td><td>before re-proposing an idea</td></tr>
+<tr><td><code>docs/architecture.md</code></td><td>the joins, invariants, the layers block</td><td>doc-writer, invariants</td><td>before touching anything</td></tr>
+<tr><td><code>docs/plans/</code></td><td>one plan per non-trivial change, with frontmatter</td><td>plan-feature</td><td>when the work starts</td></tr>
+<tr><td><code>docs/views/</code></td><td>generated pages: roadmap, architecture, code map, charts</td><td>the view scripts</td><td>gitignored, rebuilt</td></tr>
+<tr><td><code>.ai-base.lock, .ai-base/base/</code></td><td>what bootstrap laid down: modules, answers, the copy each update merges against</td><td>bootstrap.py</td><td>never by hand</td></tr>
+</tbody></table></div>
+</div></section>
+
+<section id="state" class="band alt"><div class="wrap">
+<h2>What is proven, and what is still on paper</h2>
+<div class="cols">
+<div class="panel">
+<h3 style="margin-top:0"><span class="tag live">Seen live</span></h3>
+<ul>
+<li>Orientation text reaches Claude's context; skills are named <code>core:&lt;name&gt;</code>; <code>retire</code> is hidden from Claude.</li>
+<li>The Blender bridge in a real Blender (background mode): status, running code, the scene listing.</li>
+<li>All plugins and the marketplace pass <code>claude plugin validate</code>.</li>
+</ul></div>
+<div class="panel">
+<h3 style="margin-top:0"><span class="tag test">Tested by script</span></h3>
+<ul>
+<li>bootstrap new, add, remove, update (clean merge and a real conflict), status, lint.</li>
+<li>The bridge protocol end to end against a stand-in app; the three installers (plan, apply, re-run, remove).</li>
+<li>The views on real and made-up projects; arch_check finds layer and forbidden-module violations.</li>
+<li>A release copy passes its own checks.</li>
+</ul></div>
+<div class="panel">
+<h3 style="margin-top:0"><span class="tag plan">Not yet</span></h3>
+<ul>
+<li>Windows: <code>sh</code> and <code>py -3</code> in hook and MCP shells.</li>
+<li>Installing from GitHub; an interactive <code>/compact</code>; the PreCompact and Stop messages on screen.</li>
+<li>The Houdini and Nuke bridges inside the real, licensed apps.</li>
+</ul></div>
+</div>
+</div></section>
+
+<section id="use" class="band"><div class="wrap">
+<h2>Use it</h2>
+<div class="cols">
+<div>
+<h3 style="margin-top:0">Start a project</h3>
+<pre><code># open the baseline in Claude Code, then
+/new-project ~/Code/my-tool
+
+# or by hand
+sh tools/py.sh bootstrap.py modules
+sh tools/py.sh bootstrap.py new ~/Code/my-tool \
+   --modules=python,houdini --set ONE_LINE="…"
+#  … read the plan, then the same with --apply</code></pre>
+</div>
+<div>
+<h3 style="margin-top:0">Enable the plugins in any project</h3>
+<pre><code>{
+  "extraKnownMarketplaces": {
+    "MARKETPLACE": { "source": { "source": "github", "repo": "OWNER/REPO" } }
+  },
+  "enabledPlugins": { "core@MARKETPLACE": true }
+}</code></pre>
+<p class="note">MARKETPLACE and OWNER/REPO are the <code>[marketplace]</code> values in <code>baseline.toml</code>; bootstrap writes this for you. To fork the baseline, change <code>baseline.toml</code> and run <code>sync_manifests.py</code>.</p>
+</div>
+</div>
+</div></section>
+</main>
+<footer class="band" style="padding-block:20px"><div class="wrap note">docs/workflow.html of the baseline, written by hand. Its covers line makes stale.py report it when the plugins, scaffold or tools change after it.</div></footer>
+</body>
+</html>
