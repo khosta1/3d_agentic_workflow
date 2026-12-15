@@ -12,7 +12,8 @@ the folder, so a new user often ends up with nothing installed and no message.
 
 It runs the `claude` command line: `plugin marketplace add` for a marketplace
 not yet known, then `plugin install <plugin>@<marketplace> --scope project`
-for each enabled plugin not yet installed for this project. It never replaces
+for each enabled plugin not yet installed for this project. A marketplace
+already known is refreshed first, so an install takes the latest release. It never replaces
 a marketplace already known under the same name with another source: it
 reports the clash and stops, and the user decides
 (`claude plugin marketplace remove <name>`, then run this again).
@@ -68,6 +69,13 @@ def same_source(known, src):
     return want and want in (known.get("repo"), known.get("url"), known.get("path"))
 
 
+def same_path(a, b):
+    try:
+        return bool(a) and Path(a).resolve() == Path(b).resolve()
+    except OSError:
+        return False
+
+
 def main(argv):
     setup_output()
     apply = "--apply" in argv
@@ -99,15 +107,20 @@ def main(argv):
     code, out = run(claude, ["plugin", "marketplace", "list", "--json"], proj)
     known = {m["name"]: m for m in (json.loads(out) if code == 0 and out.startswith("[") else [])}
     code, out = run(claude, ["plugin", "list", "--json"], proj)
-    installed = {p["id"] for p in (json.loads(out) if code == 0 and out.startswith("[") else [])}
+    # The list also shows plugins installed for other projects: count only the
+    # ones installed for everyone (user scope) or for this folder.
+    installed = {p["id"] for p in (json.loads(out) if code == 0 and out.startswith("[") else [])
+                 if p.get("scope") == "user" or same_path(p.get("projectPath"), proj)}
 
-    steps, clash = [], False
+    steps, refresh, clash = [], [], False
     for name, m in markets.items():
         src = m.get("source", {})
         text = source_text(src)
         if name in known:
             if same_source(known[name], src):
                 print(f"marketplace {name}: known ({text})")
+                refresh.append((f"refresh marketplace {name} (its cached copy may be an older release)",
+                                ["plugin", "marketplace", "update", name]))
             else:
                 k = known[name]
                 print(f"marketplace {name}: CLASH - already known with another source "
@@ -127,8 +140,10 @@ def main(argv):
             steps.append((f"install plugin {p} for this project", ["plugin", "install", p, "--scope", "project"]))
 
     if not steps:
-        print("nothing to do: everything the settings ask for is in place.")
+        print("nothing to install: everything the settings ask for is in place.")
+        print("(to move to a newer release: claude plugin marketplace update <name>, then /reload-plugins)")
         return 0
+    steps = refresh + steps
     for what, _ in steps:
         print(("doing:  " if apply else "would:  ") + what)
     if not apply:

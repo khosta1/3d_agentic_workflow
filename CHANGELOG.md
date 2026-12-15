@@ -7,6 +7,15 @@ only through /update-project).
 
 ---
 
+## 7.0.2 — 2026-12-15
+
+- `setup_claude.py` refreshes a marketplace that is already known before
+  installing from it: Claude Code keeps a cached copy, so an install would
+  otherwise take an older release.
+- `setup_claude.py` counted a plugin installed for another project as
+  installed for this one: it now counts only user-scope installs and those for
+  this folder.
+
 ## 7.0.1 — 2026-12-15
 
 - **`tools/setup_claude.py`**: installs the marketplace and plugins a
