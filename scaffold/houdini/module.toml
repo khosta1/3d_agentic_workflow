@@ -3,7 +3,7 @@
 name        = "houdini"
 plugin      = "houdini"
 requires    = ["core"]
-description = "Houdini: the houdini plugin (MCP bridge to the open Houdini session + the mcp-setup skill) and the Houdini section of AGENTS.md."
+description = "Houdini: the houdini plugin (MCP bridge to the open Houdini session, the mcp-setup skill, the hython skill for headless runs) and the Houdini section of AGENTS.md."
 
 [ask]
 HOUDINI_VERSION = { prompt = "The version this project is pinned to", default = "21.0" }

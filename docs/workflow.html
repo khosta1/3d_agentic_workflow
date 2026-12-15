@@ -192,6 +192,7 @@ td code{font-size:13.5px}
 <tr><td><code>/core:doc-ritual</code></td><td>Which event goes into which doc, and in what register.</td><td>tells where</td><td>when unsure</td></tr>
 <tr><td><code>/core:skill-writing</code></td><td>Whether a procedure should be a skill, and how to write one that fires.</td><td>.claude/skills/</td><td>when making a skill</td></tr>
 <tr><td><code>/houdini:mcp-setup · /nuke:mcp-setup · /blender:mcp-setup</code></td><td>Installs, checks or removes the app's side of the MCP bridge, dry run first.</td><td>the app's user folder</td><td>to connect Claude to the app</td></tr>
+<tr><td><code>/houdini:hython</code></td><td>Runs Houdini headless: a script against a .hip, or a check of every node's errors (optionally after cooking). Never the open session; never overwrites the .hip.</td><td>nothing, unless the script saves</td><td>batch work, tests, repeatable checks, Houdini closed</td></tr>
 </tbody></table></div>
 </div></section>
 
@@ -230,7 +231,7 @@ td code{font-size:13.5px}
 <tr><td><code>core</code></td><td>core</td><td>AGENTS.md, CLAUDE.md, ROADMAP.md, docs/ (STATUS, journal, decisions, gotchas, features, architecture, machine, sources, conventions, plans, History), settings</td><td>name, one line, code folder, how docs refer to you</td></tr>
 <tr><td><code>cpp</code></td><td>—</td><td>build skill (who builds, the one command, the report), C++ rules, AGENTS section, gitignore</td><td>build and configure commands, who builds</td></tr>
 <tr><td><code>python</code></td><td>—</td><td>tools/check.py (parse + import everything), check skill, Python rules, AGENTS section</td><td>test command, oldest Python</td></tr>
-<tr><td><code>houdini</code></td><td>houdini</td><td>AGENTS section; plugin: MCP server + bridge (package in the Houdini prefs, Claude menu)</td><td>Houdini version</td></tr>
+<tr><td><code>houdini</code></td><td>houdini</td><td>AGENTS section; plugin: MCP server + bridge (package in the Houdini prefs, Claude menu), hython skill</td><td>Houdini version</td></tr>
 <tr><td><code>nuke</code></td><td>nuke</td><td>AGENTS section; plugin: MCP server + bridge (~/.nuke, Claude menu)</td><td>Nuke version</td></tr>
 <tr><td><code>blender</code></td><td>blender</td><td>AGENTS section; plugin: MCP server + bridge (add-on, Claude menu in the top bar)</td><td>Blender version</td></tr>
 </tbody></table></div>
@@ -249,7 +250,7 @@ td code{font-size:13.5px}
 <div class="scroll"><table class="stack">
 <thead><tr><th>App</th><th>Tools</th><th>Installed as</th></tr></thead>
 <tbody>
-<tr><td>Houdini</td><td><code>houdini_scene</code>, <code>houdini_run</code>, <code>houdini_status</code></td><td>a package in each houdiniXX.Y pref folder; Claude menu; <code>hython</code> headless</td></tr>
+<tr><td>Houdini</td><td><code>houdini_scene</code>, <code>houdini_run</code>, <code>houdini_status</code></td><td>a package in each houdiniXX.Y pref folder; Claude menu; headless: <code>/houdini:hython</code></td></tr>
 <tr><td>Nuke</td><td><code>nuke_graph</code>, <code>nuke_run</code>, <code>nuke_status</code></td><td><code>~/.nuke/claude_mcp_bridge/</code> + a marked block in menu.py</td></tr>
 <tr><td>Blender</td><td><code>blender_scene</code>, <code>blender_run</code>, <code>blender_status</code></td><td>an add-on in each version's user add-ons; top-bar Claude menu; <code>blender -b</code> headless</td></tr>
 </tbody></table></div>

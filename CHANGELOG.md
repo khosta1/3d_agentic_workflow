@@ -7,6 +7,16 @@ only through /update-project).
 
 ---
 
+## 7.1.0 — 2026-12-15
+
+- **houdini: `/houdini:hython`**, headless Houdini. `scripts/hython_run.py`
+  finds hython (`$HYTHON`, PATH, `$HFS`, the install folders; `--version`
+  prefers a build), runs a script against a .hip (`run`), or loads a .hip and
+  lists every node error and warning, optionally after cooking (`check`). A
+  timeout stops a hung run; nothing is saved unless the script saves. The MCP
+  bridge stays the way into the open session; hython is for batch, checks and
+  tests. The houdini AGENTS section says when to use which.
+
 ## 7.0.3 — 2026-12-15
 
 - The development repo's marketplace has its own name (`[marketplace]

@@ -1,6 +1,6 @@
 {
   "name": "blender",
-  "version": "7.0.3",
+  "version": "7.1.0",
   "description": "Blender MCP bridge: lets Claude read and edit the open Blender session (blender_run, blender_scene, blender_status), and the mcp-setup skill that installs the add-on. Needs Python 3.11+.",
   "author": {
     "name": "khosta1"
