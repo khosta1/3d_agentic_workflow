@@ -1,6 +1,6 @@
 ---
 name: add-module
-description: Add a module (cpp, python, houdini, nuke, blender, ...) to a project made from this baseline, through a dry run first. Use when the user wants a project to gain a module, a plugin or an app bridge.
+description: Add a module (cpp, python, teams, houdini, nuke, blender, ...) to a project made from this baseline, through a dry run first. Use when the user wants a project to gain a module, a plugin or an app bridge.
 argument-hint: "<project folder> <module>"
 ---
 

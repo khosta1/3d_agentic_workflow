@@ -7,7 +7,7 @@ argument-hint: "<folder> [modules]"
 1. **Where and what.** The folder (it must not exist or be empty) and what the
    project is. List the modules: `sh tools/py.sh bootstrap.py modules`. Propose
    the set from what the user said (C++ → cpp; Python → python; works in
-   Houdini / Nuke / Blender → that module); core is always in.
+   Houdini / Nuke / Blender → that module; wants agent teams → teams); core is always in.
 2. **The answers.** Every `ask` of the chosen modules, with its default. Ask
    them in **one** message, defaults filled in, so the user only corrects.
    Never invent ONE_LINE: it is the user's sentence.

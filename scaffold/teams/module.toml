@@ -1,0 +1,17 @@
+# scaffold/teams — Claude Code agent teams: a lead session and teammates, each
+# in its own context, that you can talk to one by one. Experimental in Claude
+# Code: off by default there, so this module is opt-in.
+[module]
+name        = "teams"
+plugin      = "teams"
+requires    = ["core"]
+description = "Agent teams (experimental in Claude Code): turns them on in .claude/settings.json, the team rules in AGENTS.md, the teams plugin (/teams:team staffs a team from a plan)."
+
+[ask]
+TEAM_MAX = { prompt = "Most teammates at once (each is a full Claude session, and costs like one)", default = "3" }
+
+[settings.env]
+CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS = "1"
+
+[sections]
+agents = "AGENTS.section.md"

@@ -19,7 +19,11 @@ What a project gets from a module (scaffold/<module>/):
 - its AGENTS.md section, between `<!-- module:x -->` / `<!-- /module:x -->`
   after the `<!-- modules: -->` marker;
 - its .gitignore lines, in a marked block;
-- its plugin, enabled in .claude/settings.json as <plugin>@<marketplace>.
+- its plugin, enabled in .claude/settings.json as <plugin>@<marketplace>;
+- its [settings] table (e.g. env vars), merged into .claude/settings.json.
+  The values as laid down are kept in .ai-base/base/settings.<module>.json:
+  update replaces a value the project left alone and keeps one it changed;
+  remove deletes only the values still as laid down.
 A module may name a `group` in [module] (e.g. "window"): a project holds at
 most one module of each group, and `new` / `add` refuse a second.
 
@@ -66,7 +70,7 @@ def load_module(name):
     with open(p, "rb") as f:
         m = tomllib.load(f)
     m.setdefault("ask", {}); m.setdefault("auto", {}); m.setdefault("sections", {})
-    m.setdefault("gitignore", {}); m.setdefault("skip", {})
+    m.setdefault("gitignore", {}); m.setdefault("skip", {}); m.setdefault("settings", {})
     m["dir"] = p.parent
     return m
 
@@ -258,6 +262,96 @@ def set_plugin(settings_text, plugin, marketplace, on):
     return json.dumps(data, indent=2) + "\n"
 
 
+# ---------------------------------------------------------------- settings
+MISSING = object()
+
+
+def render_tree(v, vals):
+    if isinstance(v, dict):
+        return {k: render_tree(x, vals) for k, x in v.items()}
+    if isinstance(v, list):
+        return [render_tree(x, vals) for x in v]
+    return render(v, vals) if isinstance(v, str) else v
+
+
+def leaves(tree, path=()):
+    """(key path, value) of every non-table value of a [settings] tree."""
+    for k, v in tree.items():
+        if isinstance(v, dict) and v:
+            yield from leaves(v, path + (k,))
+        else:
+            yield path + (k,), v
+
+
+def get_path(data, path):
+    for k in path:
+        if not isinstance(data, dict) or k not in data:
+            return MISSING
+        data = data[k]
+    return data
+
+
+def set_path(data, path, value):
+    for k in path[:-1]:
+        if not isinstance(data.get(k), dict):
+            data[k] = {}
+        data = data[k]
+    data[path[-1]] = value
+
+
+def del_path(data, path):
+    """Delete the value, then every table it leaves empty."""
+    chain = [data]
+    for k in path[:-1]:
+        chain.append(chain[-1][k])
+    chain[-1].pop(path[-1], None)
+    for i in range(len(path) - 1, 0, -1):
+        if chain[i] == {}:
+            chain[i - 1].pop(path[i - 1], None)
+
+
+def merge_settings(settings_text, new, base, name):
+    """(settings text, notes). new = the module's [settings] now (None: removed),
+    base = as laid down (None: never). A value the project changed is kept."""
+    data = json.loads(settings_text) if settings_text else {}
+    new_l, base_l, notes = dict(leaves(new or {})), dict(leaves(base or {})), []
+    for path in sorted(set(new_l) | set(base_l)):
+        cur, key = get_path(data, path), ".".join(path)
+        old = base_l.get(path, MISSING)
+        if cur is not MISSING and old is not MISSING and cur != old:
+            notes.append(f"settings {key} ({name}) was changed in the project: kept")
+            continue
+        if cur is not MISSING and old is MISSING and path in new_l and cur != new_l[path]:
+            notes.append(f"settings {key} ({name}) already set in the project: kept")
+            continue
+        if path in new_l:
+            set_path(data, path, new_l[path])
+        elif cur is not MISSING:
+            del_path(data, path)
+    return json.dumps(data, indent=2) + "\n", notes
+
+
+def apply_settings(plan, m, vals, remove=False):
+    """The module's [settings] into .claude/settings.json, through its base copy."""
+    n, project = m["module"]["name"], plan.project
+    base_rel = (BASE / f"settings.{n}.json").as_posix()
+    base_text = plan.writes.get(base_rel, read(project, base_rel))
+    base = json.loads(base_text) if base_text else None
+    new = None if remove else (render_tree(m["settings"], vals) or None)
+    if new is None and base is None:
+        return
+    st = plan.writes.get(".claude/settings.json", read(project, ".claude/settings.json"))
+    text, notes = merge_settings(st, new, base, n)
+    for x in notes:
+        plan.note("kept      " + x)
+    if json.loads(text) != json.loads(st or "{}"):
+        plan.write(".claude/settings.json", text, "settings-" if remove else "settings")
+    if new is None:
+        plan.delete(base_rel)
+    elif new != base:
+        plan.write(base_rel, json.dumps(new, indent=2) + "\n", "base")
+
+
 # ---------------------------------------------------------------- merge
 def three_way(ours, base, theirs):
     """(text, conflicted). git merge-file when available, else theirs to a side file."""
@@ -318,6 +412,7 @@ def lay_down(plan, cfg, modules, new_mods, vals, lock, existing_ok):
         if plug:
             st = plan.writes.get(".claude/settings.json", read(project, ".claude/settings.json"))
             plan.write(".claude/settings.json", set_plugin(st, plug, cfg["marketplace"]["name"], True), "plugin")
+        apply_settings(plan, m, vals)
     return files
 
 
@@ -506,6 +601,7 @@ def cmd_remove(argv):
         if plug:
             st = plan.writes.get(".claude/settings.json", read(project, ".claude/settings.json"))
             plan.write(".claude/settings.json", set_plugin(st, plug, lock.get("marketplace", cfg["marketplace"]["name"]), False), "plugin-")
+        apply_settings(plan, m, {}, remove=True)
     write_lock(plan, cfg, keep, {**lock.get("answers", {}), **lock.get("auto", {})}, files, ask_keys(keep), lock["version"])
     plan.commit()
     plan.report("remove modules")
@@ -587,6 +683,7 @@ def cmd_update(argv):
             new_st = set_plugin(st, plug, cfg["marketplace"]["name"], True)
             if json.loads(new_st) != json.loads(st or "{}"):
                 plan.write(".claude/settings.json", new_st, "plugin")
+        apply_settings(plan, m, vals)
     write_lock(plan, cfg, modules, {**lock.get("answers", {}), **{k: v for k, v in vals.items()}}, files, ask_keys(modules))
     plan.commit()
     plan.report("update")
@@ -627,6 +724,10 @@ def cmd_lint(argv):
             used |= set(PH.findall(p.read_text(encoding="utf-8"))) | set(PH.findall(rel))
         for sec in m["sections"].values():
             used |= set(PH.findall((m["dir"] / sec).read_text(encoding="utf-8")))
+        for _, v in leaves(m["settings"]):
+            used |= set(PH.findall(json.dumps(v)))
+        if any(p[0] in ("enabledPlugins", "extraKnownMarketplaces") for p, _ in leaves(m["settings"])):
+            print(f"{n}: [settings] may not set plugins or marketplaces ([module] plugin does)"); bad += 1
         undeclared, unused = used - declared, set(m["ask"]) - used
         for u in sorted(undeclared):
             print(f"{n}: {{{{{u}}}}} used but not declared"); bad += 1

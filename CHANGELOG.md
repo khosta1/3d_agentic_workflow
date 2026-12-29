@@ -7,6 +7,34 @@ only through /update-project).
 
 ---
 
+## 7.5.0 — 2026-12-29
+
+- **Agent teams, as an opt-in module** (scaffold `teams`, plugin `teams`).
+  Claude Code's agent teams put a lead and its teammates each in their own
+  session, which the user can talk to one by one, the orchestrator the
+  one-shot subagents could not be. They are experimental in Claude Code (one
+  team per session, no nesting, in-process teammates gone after an exit) and
+  cost one session per teammate, so they are a module and not core. It turns them on with
+  `env.CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS` in the project's settings, writes the
+  team rules into AGENTS.md (at most `TEAM_MAX` teammates, one owner per file,
+  docs stay with the lead, reports through `SendMessage`), and `/teams:team`
+  decides team or subagents, staffs from core's agent types, runs and closes it.
+- **A module can set values in `.claude/settings.json`** (`bootstrap.py`,
+  `[settings]` in `module.toml`). Until now a module could only enable its
+  plugin there, and teams needs an env var. The values as laid down are kept in
+  `.ai-base/base/settings.<module>.json`, so the settings get the same rule as
+  files: update replaces a value the project left alone and keeps one it
+  changed; remove deletes only what is still as laid down, and the tables it
+  empties. `lint` refuses a `[settings]` that sets plugins or marketplaces.
+- **Four more agents in core**: `implementer` (one decided change in the files
+  it is given, every tool, builds before reporting), `tester` (proves a change,
+  writes tests only), `reviewer` (read only, against the project's decisions,
+  invariants and gotchas, worst first), `researcher` (outside facts from
+  current sources, never edits). Each works as a subagent anywhere and as a
+  teammate with the teams module. **Plugins**: core (agents), teams (new).
+  **Scaffold**: teams (new); bootstrap's settings merge reaches every project
+  on its next `/update-project`.
+
 ## 7.4.0 — 2026-12-15
 
 - **C++ projects build on the first try, with their libraries chosen from the

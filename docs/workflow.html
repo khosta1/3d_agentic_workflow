@@ -85,12 +85,12 @@ td code{font-size:13.5px}
 <text x="26" y="58" font-size="13" fill="var(--mute)">identity in baseline.toml · on GitHub</text>
 <rect x="26" y="72" width="318" height="112" fill="var(--bg)" stroke="var(--red)" stroke-width="2.5"/>
 <text x="38" y="96" font-weight="600">plugins/ · a marketplace</text>
-<text x="38" y="120">core: 14 skills · 2 agents · 3 hooks</text>
+<text x="38" y="120">core: 14 skills · 6 agents · 3 hooks</text>
 <text x="38" y="144">houdini · nuke · blender:</text>
 <text x="38" y="166">MCP server + bridge + mcp-setup</text>
 <rect x="26" y="196" width="318" height="70" fill="var(--bg)" stroke="currentColor"/>
-<text x="38" y="220" font-weight="600">scaffold/ · 6 modules</text>
-<text x="38" y="244">core · cpp · python · houdini · nuke · blender</text>
+<text x="38" y="220" font-weight="600">scaffold/ · 13 modules</text>
+<text x="38" y="244">core · cpp(+6) · python · teams · 3 apps</text>
 <rect x="26" y="278" width="318" height="70" fill="var(--bg)" stroke="currentColor"/>
 <text x="38" y="302" font-weight="600">tools/</text>
 <text x="38" y="326">bootstrap · registry · release · checks</text>
@@ -114,7 +114,7 @@ td code{font-size:13.5px}
 <text x="446" y="158" font-weight="600" font-size="16">Claude Code session</text>
 <text x="446" y="190" font-size="13">SessionStart → orient.py</text>
 <text x="446" y="216" font-size="13">skills /core:handoff …</text>
-<text x="446" y="242" font-size="13">agents explorer, doc-writer</text>
+<text x="446" y="242" font-size="13">agents explorer, implementer …</text>
 <text x="446" y="268" font-size="13">Stop → doc_drift.py</text>
 <text x="446" y="294" font-size="13">PreCompact → precompact.py</text>
 <text x="446" y="320" font-size="13">MCP: houdini_run, nuke_graph …</text>
@@ -153,7 +153,7 @@ td code{font-size:13.5px}
 <figcaption>A project never contains the plugins' files: it names them in its settings and Claude Code installs them. What it owns (docs, rules, build skill) is copied once and merged on update. The registry lives in a per-user folder, never in a repo.</figcaption>
 </figure>
 <div class="figs">
-<div><b class="r">6</b>plugins</div><div><b>14</b>core skills</div><div><b>12</b>modules</div><div><b>3</b>views</div><div><b>17</b>core scripts, 2,948 lines</div><div><b>6</b>baseline tools</div>
+<div><b class="r">7</b>plugins</div><div><b>14</b>core skills</div><div><b>13</b>modules</div><div><b>3</b>views</div><div><b>17</b>core scripts, 2,948 lines</div><div><b>6</b>baseline tools</div>
 </div>
 </div></section>
 
@@ -193,6 +193,7 @@ td code{font-size:13.5px}
 <tr><td><code>/core:doc-ritual</code></td><td>Which event goes into which doc, and in what register.</td><td>tells where</td><td>when unsure</td></tr>
 <tr><td><code>/core:skill-writing</code></td><td>Whether a procedure should be a skill, and how to write one that fires.</td><td>.claude/skills/</td><td>when making a skill</td></tr>
 <tr><td><code>/houdini:mcp-setup · /nuke:mcp-setup · /blender:mcp-setup</code></td><td>Installs, checks or removes the app's side of the MCP bridge, dry run first.</td><td>the app's user folder</td><td>to connect Claude to the app</td></tr>
+<tr><td><code>/teams:team</code></td><td>Runs work as an agent team: a team or subagents, staffing from core's agent types with one owner per file, the task list, the lead's checks, the close-down.</td><td>the journal, via /core:handoff</td><td>an approved plan with parts built at the same time</td></tr>
 <tr><td><code>/houdini:hython</code></td><td>Runs Houdini headless: a script against a .hip, or a check of every node's errors (optionally after cooking). Never the open session; never overwrites the .hip.</td><td>nothing, unless the script saves</td><td>batch work, tests, repeatable checks, Houdini closed</td></tr>
 </tbody></table></div>
 </div></section>
@@ -207,6 +208,10 @@ td code{font-size:13.5px}
 <tbody>
 <tr><td>explorer</td><td>"Where is X, what calls Y": the answer with <code>file:line</code>, never file dumps. Code map first, grep next, files last.</td><td>read only</td></tr>
 <tr><td>doc-writer</td><td>Reads a diff and fixes the docs it makes false. Argues, never paraphrases.</td><td>edits docs only</td></tr>
+<tr><td>implementer</td><td>Makes one decided change in the files it is given, builds or checks it, reports what changed and the proof.</td><td>every tool; its files only</td></tr>
+<tr><td>tester</td><td>Builds, runs the tests, writes the missing test for the changed behaviour; pass or fail with the first error.</td><td>writes tests only</td></tr>
+<tr><td>reviewer</td><td>Reads a change against the decisions, invariants, gotchas and conventions; findings with file:line, worst first.</td><td>read only</td></tr>
+<tr><td>researcher</td><td>Answers one question about an outside library or tool from current sources, with the version it holds for.</td><td>web and docs; never edits</td></tr>
 </tbody></table></div>
 </div>
 <div>
@@ -225,7 +230,7 @@ td code{font-size:13.5px}
 
 <section id="modules" class="band"><div class="wrap">
 <h2>Modules: what a project is assembled from</h2>
-<p>Each is <code>scaffold/&lt;module&gt;/</code> (files the project owns, a <code>module.toml</code> of questions) and, when it has behaviour, a plugin. <code>bootstrap.py</code> copies and fills the files, adds the module's AGENTS.md section and gitignore lines between marker lines, enables its plugin, and records everything in <code>.ai-base.lock</code>.</p>
+<p>Each is <code>scaffold/&lt;module&gt;/</code> (files the project owns, a <code>module.toml</code> of questions) and, when it has behaviour, a plugin. <code>bootstrap.py</code> copies and fills the files, adds the module's AGENTS.md section and gitignore lines between marker lines, enables its plugin, merges its <code>[settings]</code> (e.g. env vars) into .claude/settings.json, and records everything in <code>.ai-base.lock</code>.</p>
 <div class="scroll"><table class="stack">
 <thead><tr><th>Module</th><th>Plugin</th><th>Lays down</th><th>Asks</th></tr></thead>
 <tbody>
@@ -237,6 +242,7 @@ td code{font-size:13.5px}
 <tr><td><code>cpp-raylib</code></td><td>—</td><td>window group: raylib 6.2, <code>dep::raylib</code>, raylib_hello</td><td>—</td></tr>
 <tr><td><code>cpp-imgui</code></td><td>—</td><td>Dear ImGui with the window module's backend (1.91.9b + imgui-sfml for SFML, 1.93.1 otherwise), <code>dep::imgui</code>, imgui_hello</td><td>—</td></tr>
 <tr><td><code>cpp-tracy</code></td><td>—</td><td>Tracy 0.15.0 client, zones on in the profile preset only, <code>dep::tracy</code>, tracy_hello</td><td>—</td></tr>
+<tr><td><code>teams</code></td><td>teams</td><td>agent teams on (<code>env</code> in .claude/settings.json), team rules in AGENTS section; plugin: <code>/teams:team</code>. Experimental in Claude Code.</td><td>most teammates at once</td></tr>
 <tr><td><code>python</code></td><td>—</td><td>tools/check.py (parse + import everything), check skill, Python rules, AGENTS section</td><td>test command, oldest Python</td></tr>
 <tr><td><code>houdini</code></td><td>houdini</td><td>AGENTS section; plugin: MCP server + bridge (package in the Houdini prefs, Claude menu), hython skill</td><td>Houdini version</td></tr>
 <tr><td><code>nuke</code></td><td>nuke</td><td>AGENTS section; plugin: MCP server + bridge (~/.nuke, Claude menu)</td><td>Nuke version</td></tr>

@@ -1,8 +1,8 @@
 {
- "marketplace_version": "7.4.0",
+ "marketplace_version": "7.5.0",
  "plugins": {
   "core": {
-   "description": "The project rituals that keep docs true: handoff, plan-feature, decide, gotcha, retire, invariants, recall, stale; the views project-view, map, plan-view, chart, arch-view; explorer and doc-writer agents; orientation hooks at session start and after compaction.",
+   "description": "The project rituals that keep docs true: handoff, plan-feature, decide, gotcha, retire, invariants, recall, stale; the views project-view, map, plan-view, chart, arch-view; the agents explorer, doc-writer, implementer, tester, reviewer, researcher; orientation hooks at session start and after compaction.",
    "skills": [
     {
      "name": "/core:arch-view",
@@ -88,6 +88,22 @@
     {
      "name": "explorer",
      "description": "Read-only sweep over the source tree to answer \"where is X\", \"what calls Y\", \"how is Z done here\"."
+    },
+    {
+     "name": "implementer",
+     "description": "Make one well-specified change - a plan step, a roadmap item, a bug with a known cause - in the files it is given, build or check it, and report what changed."
+    },
+    {
+     "name": "researcher",
+     "description": "Find out how an outside library, tool, API or engine actually behaves now - its current docs, versions, limits and known issues - and return the answer with its sources."
+    },
+    {
+     "name": "reviewer",
+     "description": "Review a change against this project's own record - its decisions, invariants, gotchas and conventions - and report the problems with file:line, worst first."
+    },
+    {
+     "name": "tester",
+     "description": "Prove that a change works - run the project's build, check and tests, write the missing test for the behaviour that changed, and report pass or fail with the evidence."
     }
    ],
    "hooks": [
@@ -219,6 +235,18 @@
      }
     ]
    }
+  },
+  "teams": {
+   "description": "Agent teams: the team skill staffs a team from a plan - roles from core's agent types, file ownership, tasks, the lead's checks - and closes it down.",
+   "skills": [
+    {
+     "name": "/teams:team",
+     "description": "Run a piece of work as an agent team - decide whether it needs one, staff it from core's agent types with one owner per file, give each teammate its task, check the whole as the lead, then close the team down.",
+     "user_only": false
+    }
+   ],
+   "agents": [],
+   "hooks": []
   }
  }
 }
